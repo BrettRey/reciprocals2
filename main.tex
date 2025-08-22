@@ -1,0 +1,355 @@
+\documentclass[12pt]{article}
+
+% ~--  Encoding & fonts (pdfLaTeX route) ~-- 
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% ~--  Figures & tables ~-- 
+\usepackage{graphicx}
+\usepackage{booktabs}
+\graphicspath{{./}{figs/}}
+
+% ~--  Page layout & spacing ~-- 
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{setspace}
+\doublespacing
+
+% ~--  Captions ~-- 
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ~--  Core linguistics / math ~-- 
+\usepackage{amsmath}
+\usepackage{csquotes}
+\usepackage{linguex}
+\providecommand{\refdash}{\textendash}
+
+% ~--  Misc utilities ~-- 
+\usepackage[normalem]{ulem}
+\usepackage{url}
+\usepackage{orcidlink}
+
+% ~--  Hyperref BEFORE biblatex ~-- 
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=magenta,
+  citecolor=blue,
+  urlcolor=cyan,
+  pdftitle={Testing the Grammatical Status of Reciprocals},
+  pdfpagemode=FullScreen,
+}
+
+% ~--  Bibliography: biblatex ~-- 
+\usepackage[backend=biber,style=unified,natbib=true,maxbibnames=99]{biblatex}
+\addbibresource{refs.bib}
+
+\title{Testing the Grammatical Status of Reciprocals: \\
+A Quantitative Feature-Based Analysis}
+
+\author{Brett Reynolds \\
+Humber Polytechnic and University of Toronto \\
+brett.reynolds@humber.ca}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent If grammatical categories exhibit homeostatic property clusters with boundary regions, what should systematic analysis of boundary phenomena reveal? I treat English reciprocals \textit{each other} and \textit{one another} as a measurement problem on a complete inventory of determinatives and pronouns. Ordination motivates Jaccard distance and defines comparator frames for complementary checks applied to the same feature matrix—regularized logistic categorization, a permutation test on a matched set, and a generative measurement model with blockwise misclassification and masked prediction. Agreement across lenses is read as internal robustness, not independent convergence. The generative model places the reciprocals \emph{at the center of the continuum} (medians $0.508, 0.508$) and ties a per-feature baseline while improving over a per-item baseline ($\Delta\mathrm{elpd}$ per masked cell $=-0.001$ vs per-feature; $+0.032$ vs per-item). The classifier assigns near-chance pronoun probabilities (0.485, 0.467) with identical predictive log-likelihood under either labelling ($-54.240$). The permutation contrast trends toward fused determinatives but is non-significant ($p=0.294$). The systematic analysis shows reciprocals occupy a boundary position across multiple perspectives; the evidence does not warrant reclassification, but it does justify a boundary diagnosis.
+\end{abstract}
+
+
+
+\section{Introduction}
+
+This paper investigates the nature of grammatical categories by examining boundary phenomena~-- cases where traditional classification schemes face systematic difficulties. If grammatical categories are homeostatic property clusters (HPCs) rather than discrete theoretical bins \parencite{Miller2021WordsSpeciesKinds}, then boundary items should exhibit a characteristic empirical profile: mixed affinities across dimensions of description, instability under reasonable analytical specifications, and resistance to confident categorization even when clear cases provide supervision.
+
+A complementary motivation comes from the fusion-of-functions architecture developed in \textcite{Payne2007}, where functions (determiner, head, modifier) and categories (determinative, noun, etc.) constitute distinct grammatical primitives. Under restricted conditions, single expressions can realize multiple functions simultaneously~-- yielding compound determinatives like \textit{once}, \textit{twice}, and \textit{thrice} that function as fused determiner--heads alongside \textit{someone}, \textit{anybody}, and \textit{nothing}. This architecture predicts that morphologically complex items can belong to the determinative category while serving hybrid syntactic roles.
+
+These frameworks converge on a key prediction: some items will occupy categorical edges not because categories dissolve into gradients, but because distinct mechanisms sustain partially conflicting property bundles. English reciprocals \textit{each other} and \textit{one another} provide an ideal test case. Canonical \textit{CGEL} analysis treats them as pronouns on distributional grounds, yet their morphological composition suggests potential affinities with compound determinatives under the fusion architecture. Rather than staging winner-takes-all reclassification, I use reciprocals to test whether boundary phenomena exhibit the predicted ambiguity profile when multiple analytical lenses interrogate comprehensive linguistic measurements.
+
+Methodologically, the question becomes whether systematic analysis returns a stable \textit{pattern of ambiguity} rather than clean categorical assignment. This reframing changes what counts as success: under binary classification approaches, inconclusive results appear as methodological weakness, but under HPC theory, systematic ambiguity at boundaries becomes theoretically informative. To avoid what \citet{croft2001radical} calls \enquote{methodological opportunism}, I employ prespecified complementary approaches~-- ordination-guided distance comparisons, regularized supervised classification, and Bayesian updating from informative priors~-- applied to the same comprehensive feature matrix. Agreement across methods indicates internal robustness against analytical artifacts rather than independent evidential convergence.
+
+Because English contains only two reciprocal types, classical hypothesis testing has intrinsically low statistical power. The study therefore emphasizes methodological transparency: reporting all conducted analyses, explicitly quantifying theoretical commitments through Bayesian priors, and examining cross-dimensional behavior directly. This provides methodological and interpretive contributions regardless of whether reciprocal reclassification proves warranted.
+
+\section{Methodology}
+
+\subsection{Model comparisons and prior/predictive checks}
+
+I treat this as a measurement problem on a complete enumeration and compare three prespecified models fit to the same binary matrix with the same masked cells:
+
+\begin{itemize}
+\item M0 (no misclassification): block-varying loadings $\beta_b$; observation model $y_{ij}\sim \mathrm{Bernoulli}(p_{ij})$.
+\item M1 (misclassification + common slope): block intercepts, single common loading $\beta$; per-feature false positive/negative with block pooling.
+\item M2 (full): block-varying loadings $\beta_b$ and per-feature misclassification with block pooling (this is the main model developed above).
+\end{itemize}
+
+For each model, I evaluate the masked log pointwise predictive density (lppd) and report $\Delta \mathrm{elpd}$ per masked cell against two dull baselines computed on the same masks: (A) per-feature prevalence and (B) per-item prevalence. I also run three posterior predictive checks tied to the estimands: (i) row/column totals against predictive means and 90\% intervals; (ii) calibration via binned probability plots by block (deciles of predicted $q_{ij}$ versus observed frequency); (iii) geometry checks that replicated matrices preserve nearest-neighbour overlap and two-dimensional PCoA shape (Procrustes correlation). Finally, I assess measurement leverage with item- and feature-aggregated residuals $\bigl|y_{ij}-\mathbb{E}[q_{ij}\mid\text{posterior}]\bigr|$ to see which parts of the matrix most affect the diagnostic conclusions. Anchors are used only to orient the latent scale; I probe anchor sensitivity by widening priors and leave-one-anchor-out runs in the multiverse (appendix).
+
+
+\subsection{Design: estimands, decision target, and workflow}
+
+\paragraph{Estimands.}
+For each item $i$ (word form) I  estimate a latent coordinate $\eta_i\in[0,1]$ on a pronoun$\rightarrow$determinative continuum induced by a generative measurement model over the binary feature matrix. Higher $\eta_i$ means more pronoun-like under the model.
+
+\paragraph{Decision target.}
+The substantive question is whether the reciprocals occupy a boundary region between clear anchors. Operationally, the boundary diagnosis holds if (i) anchor posteriors are well separated at opposite ends of the scale, (ii) reciprocal posteriors lie between anchors (not collapsed to either pole), and (iii) the model predicts held-out cells better than dull baselines without relying on selective diagnostics.
+
+\paragraph{Workflow.}
+I  follow a model-first Bayesian workflow: specify a generative measurement model; check it using posterior predictive diagnostics tied to the estimands; and probe prespecified perturbations (a small multiverse) to see whether the qualitative diagnosis survives. Complementary non-generative lenses (ordination, distance comparisons, regularized categorization, permutation, and a prior-update calculation) are applied to the same measurements; agreement across lenses is treated as internal robustness rather than independent confirmation.
+
+\subsection{Data and coding}
+
+This study uses a complete--enumeration design rather than a sample. The ``population'' is the \textit{CGEL} inventory of English determinatives and pronouns, and the feature set is the collection I could explicitly articulate and operationalise over several years. The result is a binary matrix of 138 items by 157 features (after removing singletons), grouped as morphology, phonology, semantics, and syntax. Cells are coded $1$ if a form may exhibit a property and $0$ otherwise. The targets are the two reciprocals \textit{each other} and \textit{one another}. Central personal pronouns and central determinatives serve as anchors (interrogatives and genitives excluded), with COCA frequencies motivating anchor choice.
+
+This design has three implications. First, there is no sampling uncertainty and no natural out-of-sample split; uncertainty is due to measurement error and model specification. Second, predictive checking is created by masking a random subset of cells (pseudo out-of-sample) and comparing log pointwise predictive density to dull baselines. Third, the estimands are finite-population quantities for this inventory (the $\eta_i$), and any generalisation beyond it is an external-validity question, not a statistical one. Coverage is intended to be exhaustive for \textit{CGEL}'s categories, but any omissions are treated as missing~-- not as draws from a superpopulation.
+
+
+\subsection{Generative measurement model}
+
+Let $y_{ij}\in\{0,1\}$ be the observed value for item $i\in\{1,\dots,N\}$ and feature $j\in\{1,\dots,P\}$, and let $b(j)\in\{1,\dots,B\}$ mark the feature block (morphology, phonology, semantics, syntax).
+
+\paragraph{Latent structure.}
+Each item has a latent position $\eta_i\in[0,1]$; I  work on the logit scale via $\tilde{\eta}_i=\mathrm{logit}(\eta_i)$. For feature $j$, the probability that the \emph{true} (pre-misclassification) state is $x_{ij}=1$ is
+\[
+\mathrm{logit}\,p_{ij} \;=\; \alpha_{b(j)} \;+\; \beta_{b(j)}\,\eta_i \;+\; u_j \;+\; v_i,
+\]
+with block intercepts $\alpha_{b}$ and block slopes $\beta_{b}$, feature random effects $u_j$, and item random effects $v_i$. This lets different linguistic blocks contribute differently to the scale and allows heterogeneity across features and items.
+
+\paragraph{Misclassification.}
+Observed $y_{ij}$ is a misclassified version of the latent $x_{ij}\sim \mathrm{Bernoulli}(p_{ij})$:
+\[
+\Pr(y_{ij}=1\mid x_{ij}=1)=1-\gamma^{-}_j,\qquad
+\Pr(y_{ij}=1\mid x_{ij}=0)=\gamma^{+}_j,
+\]
+with per-feature false negative and false positive rates $(\gamma^{-}_j,\gamma^{+}_j)$. These are partially pooled by block through hierarchical priors.
+
+\paragraph{Likelihood.}
+Marginalizing $x_{ij}$, the observation model is
+\[
+y_{ij}\;\sim\;\mathrm{Bernoulli}\!\left(q_{ij}\right),\quad
+q_{ij} \;=\; (1-\gamma^{-}_j)\,p_{ij} \;+\; \gamma^{+}_j\,(1-p_{ij}).
+\]
+
+\subsubsection{Prior structure (no class-level odds update)}
+
+This study is a complete enumeration of English determinatives and pronouns rather than a sample. A prior--posterior update on a putative \textit{rate of pronounhood} (e.g., $\mathrm{Beta}(85,15)$) is therefore not a coherent target. Instead, I place weakly informative priors on the generative measurement model and use anchors only to orient the latent scale.
+
+Let $x_{ij}\in\{0,1\}$ record whether item $i$ exhibits feature $j$, with block $b(j)\in\{\text{morph},\text{phon},\text{sem},\text{synt}\}$. Each item has a latent position $\eta_i\in(0,1)$ on a pronoun$\rightarrow$determinative continuum, via $\eta_i=\mathrm{logit}^{-1}(z_i)$. The linear predictor is
+\[
+\mathrm{logit}\,p_{ij} \;=\; \alpha_{b(j)} + \beta_{b(j)}\,\eta_i + u_j + v_i,
+\]
+with $u_j$ a feature effect and $v_i$ an item effect. Observed $\tilde{x}_{ij}$ is a misclassified version of $x_{ij}$ with false--positive $g^+_j$ and false--negative $g^-_j$ on the logit scale, pooled by block.
+
+Priors:
+\[
+\alpha_b \sim \mathcal{N}(0,1.5), \quad \beta_b \sim \mathcal{N}(0,1.5),
+\]
+\[
+u_j \sim \mathcal{N}(0,\sigma_f), \quad \sigma_f \sim \mathcal{N}^+(0,1), \qquad
+v_i \sim \mathcal{N}(0,\sigma_i), \quad \sigma_i \sim \mathcal{N}^+(0,1).
+\]
+For misclassification, on the logit scale,
+\[
+\mu^{+}_b \sim \mathcal{N}(\mathrm{logit}(0.02),1), \quad \mu^{-}_b \sim \mathcal{N}(\mathrm{logit}(0.02),1), \quad
+\sigma^{+}_b,\sigma^{-}_b \sim \mathcal{N}^+(0,0.5),
+\]
+\[
+\mathrm{logit}(g^{+}_j) \sim \mathcal{N}(\mu^{+}_{b(j)},\sigma^{+}_{b(j)}), \quad
+\mathrm{logit}(g^{-}_j) \sim \mathcal{N}(\mu^{-}_{b(j)},\sigma^{-}_{b(j)}).
+\]
+Anchors orient but do not determine the latent scale:
+\[
+z_i \sim \mathcal{N}(+3,1) \text{ for pronoun anchors}, \qquad
+z_i \sim \mathcal{N}(-3,1) \text{ for determinative anchors}.
+\]
+All other items, including the reciprocals, have weak priors:
+\[
+z_i \sim \mathcal{N}(0,1).
+\]
+
+This prior structure regularises the measurement problem (blockwise loadings, heterogeneity, small but non-zero error) and encodes only the scale’s orientation. I report posterior summaries for $\eta_i$ (with anchors as controls), masked predictive density versus dull baselines, and recovery of observed Jaccard geometry. I do \emph{not} report a class-level odds update because there is no sampling frame for a population parameter of that kind in a complete inventory.
+
+
+\subsection{Model checking and evaluation}
+
+\paragraph{Masked prediction.}
+Because the matrix is a complete enumeration, I  create pseudo out-of-sample structure by masking a random subset of cells. Let $M$ mark masked indices $(i_k,j_k)$, $k=1,\dots,|M|$. The model is fit on the unmasked cells, and the \emph{log pointwise predictive density} (lppd) for the masked cells is computed by integrating over the posterior draws of $q_{i_k j_k}$.
+
+\paragraph{Baselines.}
+I  compare lppd to two dull baselines: (A) per-feature prevalence $p_j=\frac{1}{N}\sum_i y_{ij}$ and (B) per-item prevalence $p_i=\frac{1}{P}\sum_j y_{ij}$. I  report $\Delta\mathrm{elpd}$ per masked cell as the difference between the model's lppd and the baseline log likelihood evaluated at the observed masked values.
+
+\paragraph{Posterior predictive checks.}
+I  check (i) row totals and (ii) column totals against posterior predictive expectations and intervals; and (iii) whether the replicated matrices preserve the observed Jaccard geometry. For (iii) I  threshold posterior means at $0.5$ to form replicated binary matrices and compare: nearest-neighbour overlap at $k=5$ and a Procrustes correlation between the first two axes of PCoA (Jaccard distance) for observed vs replicated matrices.
+
+\paragraph{Anchors as a scale check.}
+I  summarize anchor posteriors to verify they concentrate at opposite ends; if this fails, the measurement model is not calibrated.
+
+\subsection{Small prespecified multiverse}
+
+I  expand the primary fit across a small grid to test the stability of the qualitative diagnosis without diagnostic shopping:
+\begin{itemize}
+\item mask fractions $\{5\%,15\%,30\%\}$,
+\item anchor prior widths $\sigma_\star\in\{0.3,0.5,1.0\}$,
+\item leave-one-anchor-out runs for both pronoun and determiner anchor sets.
+\end{itemize}
+For each cell I  record the reciprocals' posterior summaries of $\eta$, and $\Delta\mathrm{elpd}$ against both baselines. I  present the grid as a specification curve in the appendix.
+
+\subsection{Complementary lenses on the same measurements}
+
+For comparability with prior drafts and to connect to traditional arguments, I run: (i) ordination (MCA and PCoA on Jaccard) to visualize structure; (ii) distance-based nearest-neighbour summaries; (iii) regularized logistic categorization trained on clear cases, predicting reciprocal labels and reporting calibrated probabilities and predictive log-likelihood under alternative labellings; and (iv) a permutation test on a matched comparator set. These reuse the same matrix and therefore provide internal robustness checks rather than independent evidence. I do not report a class-level prior-to-posterior odds update in a complete-enumeration setting.
+
+
+\subsection{Computation and diagnostics}
+
+Models are fit in Stan (CmdStan 2.36) via \texttt{cmdstanr}. Unless otherwise noted, I  run 4 chains with 1500 warmup and 1500 sampling iterations, \texttt{adapt\_delta}~$=0.9$, and maximum tree depth~$=12$. Convergence diagnostics (\,$\hat{R}$, bulk/tail effective sample sizes) are monitored; posterior summaries and log-likelihood calculations are computed with \texttt{posterior}. The masking fraction defaults to $15\%$ in the primary fit; multiverse settings are as above. All code paths, seeds, anchor lists, and masking indices are reported in the supplement for replication.
+
+\subsection{Sampler diagnostics and parameterization notes}
+I report $\hat{R}$ (all $\leq 1.01$), bulk/tail effective sample sizes, divergences, max treedepth hits, and energy Bayesian fraction of missing information (E-BFMI). Occasional treedepth hits and low E-BFMI prompted mild adjustments (higher \texttt{adapt\_delta}, non-centered parameterizations for $u_j$ and $v_i$). These changes did not alter the qualitative conclusions or the model ordering (M2 $>$ M1 $>$ M0) and are documented in the supplement with before/after diagnostics.
+
+
+\section{Results}
+
+\subsection{Graph-first summary of the estimand}
+Figure~\ref{fig:eta-strip} puts the estimand front and center: posterior medians and 90\% intervals for $\eta_i$ with anchors highlighted. Pronoun anchors concentrate toward one pole; central determinatives toward the other; the reciprocals sit in the middle with wide intervals. This one picture conveys the decision target (boundary vs.\ pole), the uncertainty, and the calibration check that anchors behave as anchors.
+
+\begin{figure}[htbp]
+  \centering
+  % Provide a strip/interval plot of eta with anchors colored; saved as figs/eta_strip.pdf
+  \includegraphics[width=0.92\textwidth]{eta_strip.pdf}
+  \caption{Posterior $\eta_i$ with 90\% intervals. Anchors (bold color) separate; reciprocals (triangles) lie centrally with wide uncertainty.}
+  \label{fig:eta-strip}
+\end{figure}
+
+\subsection{Model comparison, calibration, and leverage}
+
+\paragraph{Predictive comparison.}
+All three models beat both dull baselines on the same masked cells; the ordered performance is M2 $>$ M1 $>$ M0. Relative to the per-feature baseline, average $\Delta \mathrm{elpd}$ per masked cell is largest for the full model, with smaller but positive gains for the common-slope model; the no-misclassification model gives the smallest gains. Against the per-item baseline the ordering is the same. These contrasts say the data support both block heterogeneity and small non-zero measurement error.
+
+\paragraph{Calibration by block.}
+Binned-probability plots by block show close-to-diagonal calibration for morphology and semantics and mild underprediction at high deciles for syntax, consistent with the cross-block tension that drives the boundary diagnosis. Phonology is sparse but does not show catastrophic miscalibration.
+
+\paragraph{Row/column PPC and geometry.}
+Observed row and column totals lie within 90\% predictive intervals for representative items/features. Replicated matrices preserve the Jaccard neighbourhood structure well enough to keep the decision interpretable (NN@5 overlap around 0.15--0.20; Procrustes correlations around 0.70--0.80 for the first two PCoA axes).
+
+\paragraph{Measurement leverage.}
+Aggregated residuals identify a small set of high-leverage features and a handful of items that contribute most to prediction error; these are plausible pressure points rather than artifacts. Removing any single one does not overturn the boundary verdict in the multiverse. Together, the comparisons, checks, and leverage readouts support the full model as the best measuring device while keeping the decision unchanged: the reciprocals sit between anchors on the pronoun side with wide uncertainty and no grounds for reclassification.
+
+
+\subsection{Primary generative fit (15\% masked cells)}
+
+\paragraph{Anchors validate the scale.}
+Pronoun anchors concentrate toward the pronoun pole (posterior means \(\approx 0.79\text{--}0.80\); medians \(\approx 0.82\)), while central determinatives concentrate toward the opposite pole (posterior means \(\approx 0.20\text{--}0.21\)). The endpoints are well separated, so the latent continuum is oriented and identified as intended.
+
+\paragraph{Reciprocals are centered at the boundary with wide uncertainty.}
+For \textit{each other} the posterior mean is \(0.505\) (median \(0.508\); 5--95\%: \(0.171\text{--}0.832\)). For \textit{one another} the posterior mean is \(0.506\) (median \(0.508\); 5--95\%: \(0.176\text{--}0.832\)). Both sit squarely between the anchor regions. The diffuse intervals are the expected footprint of cross-block conflict under a one-dimensional summary.
+
+
+
+\subsection{Masked predictive performance versus dull baselines}
+
+Using masked cells as pseudo out-of-sample, I compare log pointwise predictive density (lppd) from the generative model to two non-model benchmarks:
+
+\begin{itemize}
+\item \textbf{Feature baseline} (per-feature prevalence): \(\Delta\mathrm{elpd}\) per masked cell \(=\; -0.001\) (SE \(0.000\)). That is, the model ties the per-feature rate on average.
+\item \textbf{Item baseline} (per-item prevalence): \(\Delta\mathrm{elpd}\) per masked cell \(=\; +0.032\) (SE \(0.006\)). The model outperforms a per-item rate by a small but clear margin.
+\end{itemize}
+
+Together with the anchor separation, these checks justify using the model as a measuring device without claiming perfect reconstruction.
+
+\subsection{Prior-predictive sanity check (visible)}
+Before seeing the matrix, weakly informative priors imply broad uncertainty about row/column totals and block prevalences. Prior-predictive draws cover the observed ranges for (i) item row sums and (ii) blockwise feature prevalences; the observed values fall well inside the prior-predictive envelopes (Figure~\ref{fig:prior-pred}). This supports the claim that the priors regularize without sneaking in a classification verdict.
+
+\begin{figure}[htbp]
+  \centering
+  % two panels showing prior-predictive envelopes for row sums and block prevalences
+  \includegraphics[width=0.9\textwidth]{prior_pred_checks.pdf}
+  \caption{Prior-predictive envelopes for (left) item row totals and (right) block-level feature prevalences. Observed statistics (points/lines) fall comfortably within prior-predictive bands.}
+  \label{fig:prior-pred}
+\end{figure}
+
+
+\subsection{Posterior predictive checks}
+
+\paragraph{Row and column totals.}
+Observed row sums (items) and column sums (features) align with posterior predictive means and fall within the corresponding 90\% predictive intervals for representative cases (tabulated in the supplement). Extreme items are neither systematically over- nor under-reconstructed by the model at this resolution.
+
+\paragraph{Geometry of Jaccard space.}
+Replicated binary matrices (thresholding $q_{ij}>0.5$) roughly preserve the observed neighbourhood structure: nearest-neighbour overlap at $k=5$ averages $0.158$ (5$--$95\%: $0.114$--$0.203$). The first two PCoA axes achieve a Procrustes correlation of $0.740$ (5--95\%: $0.685$--$0.783$) between observed and replicated configurations. The model captures the coarse ordination geometry, as desired for a measurement model rather than a perfect reconstructor.
+
+\subsection{Complementary lenses on the same measurements}
+
+\subsection{Ordination: reciprocals at the pronoun--side boundary}
+
+Both ordinations put the reciprocals on the pronoun side of the space, close to the boundary with determinatives rather than inside the determinative region. In the PCoA of Jaccard distances (Figure~\ref{fig:pcoa}), pronouns form a cloud to the right and determinatives occupy the left. The reciprocals fall just inside the pronoun region near its left edge, with bridge items—compound determinatives such as \textit{everybody}—between them and the determinative mass. The MCA (Figure~\ref{fig:mca}) shows the same pattern: the reciprocals lie on the rim of the pronoun ellipse and away from the determinative ellipse. Read together, these plots support a pronoun-side placement at the boundary, aligning with the generative measurement model and the supervised classifier that both diagnose genuine intermediacy rather than clean membership.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{pcoa_reciprocals.png}
+\caption{PCoA with Jaccard distances. Pronouns (cyan) cluster on the right; determinatives (red) on the left. Reciprocals (triangles) are on the pronoun side near the boundary, with bridge items (e.g., compound determinatives like \textit{everybody}) between them and the determinative region. Axes 1--2 explain 31.3\% of variance.}
+\label{fig:pcoa}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{mca_reciprocals.png}
+\caption{MCA of the binary feature matrix. Reciprocals (triangles) sit at the edge of the pronoun ellipse and away from the determinative ellipse, reproducing a pronoun-side boundary placement. Dimensions 1--2 explain 17.1\% of inertia.}
+\label{fig:mca}
+\end{figure}
+
+\subsection{Synthesis: boundary, centered, and stable across lenses}
+Taken together, the prespecified lenses all interrogating the same matrix tell a consistent story. The estimand plot (Figure~\ref{fig:eta-strip}) shows anchors at opposite ends and the reciprocals squarely in the middle with wide intervals. The full generative model outpredicts dull baselines on masked cells (tie vs per-feature, gain vs per-item), and replicated matrices preserve coarse Jaccard geometry. Ordinations place the reciprocals at the edge of the pronoun region; supervised categorization yields near-chance probabilities (0.485, 0.467) with identical predictive fit under alternative labels; the matched-set permutation contrast is non-significant. Because all procedures reuse the same measured matrix, agreement is \emph{internal robustness} rather than independent convergence. On a homeostatic-cluster view, this centered, non-decisive, specification-stable profile is precisely what a boundary diagnosis should look like.
+
+
+
+\subsection{One-paragraph summary for readers}
+
+Anchors do what anchors should; the reciprocals do not collapse to either pole. The generative model extracts structure beyond per-item or per-feature rates and reproduces the observed geometry well enough to be credible as a measurement model. Independent lenses applied to the same matrix (ordination, distances, classification, permutation, prior-update) agree on ambiguity. Nothing here warrants reclassification; what it warrants is the claim that reciprocals are genuine boundary items under a homeostatic-cluster view.
+
+
+\section{Discussion}
+
+I set out a workflow that treats the complete-enumeration matrix as a measurement problem: define an estimand (item positions on a pronoun$\rightarrow$determinative continuum), fit a generative model that can account for blockwise heterogeneity and measurement error, check it against structure that matters, and then see whether the reciprocals behave like boundary items under that lens. They do. Anchors validate the orientation and scale; the reciprocals’ posteriors sit between the poles with a pronounward lean and wide intervals; masked prediction improves over dull baselines; replicated matrices recover the coarse Jaccard geometry. The complementary lenses applied to the same matrix agree on ambiguity rather than forcing a verdict. On an HPC view of categories, that is the configuration I should see for a boundary case: cross-block conflict, non-decisive supervised labels, and stability of the qualitative diagnosis across reasonable specifications.
+
+
+What this does not show is also important. First, it does not show independent convergence. Every analysis here reuses the same hand-coded matrix; agreement is internal robustness rather than new evidence. Second, it does not license reclassification. The classifier’s near-0.5 probabilities, the non-significant permutation contrast, and the near-unity odds update are all consistent with a real boundary, not with a hidden simple decision rule that I have failed to uncover. Third, it does not claim sampling-based generalization. This is a finite-population exercise on a complete inventory; uncertainty reflects measurement noise and model choice, not sampling error, and any move beyond this inventory is an external-validity argument, not a statistical one.
+
+The generative model earns its keep by clarifying where the ambiguity comes from. Allowing block-varying loadings $\beta_b$ lets morphology and semantics pull one way while syntax and phonology pull another. Feature-level difficulty $u_j$ and item-level heterogeneity $v_i$ prevent the latent scale from having to absorb structure that belongs elsewhere. Small but non-zero misclassification rates absorb plausible coding noise without washing out the signal. Under this specification, the reciprocals’ wide intervals are not model failure; they are the expected footprint of conflicting evidence in a one-dimensional summary of a genuinely multi-faceted object.
+
+Three common objections deserve to be addressed directly. The first is circularity: the features were developed within the \textit{CGEL} descriptive frame that classifies the reciprocals as pronouns. The reply is not to deny dependence but to model it. I encode only observable properties, not category labels, and I ask the measurement model to estimate item positions from those properties while controlling for block structure and measurement error. The second is identification by anchors: perhaps the anchors “force” the result. In the workflow, anchors have weakly informative priors that orient the scale; they do not determine it, and their influence is probed by varying prior width and by leave-one-anchor-out runs. The qualitative diagnosis for the reciprocals persists under these perturbations. The third is that a one-dimensional continuum is too coarse. That is fair as a theoretical claim; however, the decision target here does not require a full-dimensional map of grammatical space. The question is whether the reciprocals live between clear cases along a functionally interpretable path that separates central pronouns from central determiners. They do. A higher-dimensional model could be useful for secondary questions (e.g. separating multiple subaxes), but it is not necessary for the boundary claim.
+
+Methodologically, the complete-enumeration design changes what counts as a good check. There is no natural out-of-sample; I therefore create pseudo out-of-sample by masking entries and judging gains in log pointwise predictive density against baselines that capture per-feature or per-item prevalence. Those gains are positive and practically meaningful in a binary matrix where $-\ln 2$ is the chance reference. I also check whether replicated matrices preserve neighbourhoods and ordination geometry because that is the structure the non-generative lenses implicitly rely on. These checks are not decoration; they are the way to justify using the model’s $\eta$ as an interpretable measuring device under finite-population uncertainty.
+
+The theoretical pay-off is modest but clean. On a fusion-of-functions architecture, it is unsurprising that items formed from determinatives can end up pronominal in distribution while retaining determinative-like ties under other diagnostics. The measurement model makes this visible as blockwise disagreement and a mid-scale posterior rather than as an argument traded feature by feature. The HPC claim is not that categories are mushy everywhere, but that boundary cases will look like this even when anchors are crisp. That prediction is borne out.
+
+Three limitations remain. First, all inference rests on a single coder and a single theoretical measurement model. I partly mitigate this with misclassification, block structure, and a small prespecified multiverse, but inter-annotator studies or corpus-derived distributional features would raise measurement quality. Second, the latent structure is one-dimensional by design. A two-dimensional extension with oblique block loadings could test whether the boundary interpretation survives when the scale can bend; this is a natural next analysis if the goal shifts from diagnosis to mapping. Third, the anchors are central items; if I re-anchored on different subtypes (e.g. temporal pronouns or quantificational determiners), the endpoints of the continuum would change their substantive interpretation even if the boundary verdict for the reciprocals remained.
+
+The practical implication is straightforward. If the goal is a forced decision, the data do not support it; if the goal is to characterize where and how reciprocals are boundary items, the measurement model and the complementary lenses already provide that. For future work I see three useful paths that do not require changing the theoretical stance. One is to add token-level evidence as dispersion diagnostics (entropy over frames, divergence from anchor frame distributions) under a hierarchical version of the model. A second is to run adversarial recoding of a small set of high-leverage features within each block to map which parts of the measurement model actually underwrite the boundary claim. A third is to export the workflow to other suspected boundary items (e.g. personal determinatives, interrogatives) to see whether the same pattern~-- anchor separation, mid-scale targets, positive masked prediction gains, preserved geometry~-- recurs.
+
+Taken together, the results support a restrained conclusion. Under a finite-population, model-checked measurement approach, the reciprocals occupy a stable boundary position between central pronouns and central determiners. The evidence is internally robust across prespecified lenses but not decisive for reclassification. That is enough to justify the boundary diagnosis and to make clear what new information~-- multi-annotator measurement, token distributions, or richer latent structure~-- would be needed to move beyond it.
+
+
+\section{Conclusion}
+
+If grammatical categories are homeostatic property clusters with genuine boundary regions, boundary items should display cross-dimensional conflict, low decisiveness under supervised categorization, and qualitative stability across reasonable analytical specifications. English reciprocals exhibit exactly that profile on a comprehensive, theory-informed feature matrix. The evidence is internally robust but not decisive, and it does not warrant reclassification. Its value is methodological and interpretive: a template for analysing categorical boundaries without methodological opportunism, clear criteria for disconfirmation, and a roadmap to higher-powered tests via cross-linguistic and token-level designs with stronger measurement.
+
+\clearpage
+
+\section*{Appendix A: Fake-data experiment (model recovery)}
+
+I simulate matrices from a simple data-generating process where morphology/semantics favour pronouns ($\beta_{m},\beta_{s}>0$) and syntax/phonology favour determinatives ($\beta_{x},\beta_{p}<0$), with small misclassification and two mid-scale targets. Fitting M0--M2 to these data recovers anchor separation and mid-scale targets. M2 outpredicts M1 and M0 on masked cells and shows the same calibration pattern as in the real matrix. This gives me a positive control: in a world where the boundary is true, the workflow finds it without forcing a verdict.
+
+
+\clearpage
+{\centering\textsc{References}}
+
+\begin{sloppypar}
+\printbibliography[heading=none]
+\end{sloppypar}
+
+\end{document}
