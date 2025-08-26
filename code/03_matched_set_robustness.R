@@ -152,3 +152,18 @@ txt <- sprintf(
 
 writeLines(txt)
 writeLines(txt, "out/matched_subset_robustness.txt")
+
+# --- Canonical permutation null plot (Δ under quasiswap) ---
+suppressPackageStartupMessages(library(tidyverse))
+
+null_df <- tibble(delta = T_null_canon)
+p <- ggplot(null_df, aes(delta)) +
+  geom_histogram(bins = 40, linewidth = 0.2) +
+  geom_vline(xintercept = mean(T_null_canon), linetype = 3) +   # permutation mean E0[Δ]
+  geom_vline(xintercept = T_obs_canon,  linetype = 2) +         # observed Δ
+  labs(title = "Permutation null for Δ (quasiswap, B = 5,000)",
+       x = expression(Delta~"(under null)"),
+       y = "count") +
+  theme_minimal(base_size = 12)
+
+ggsave("out/permutation_null.png", p, width = 7, height = 4.5, dpi = 300, bg = "white")

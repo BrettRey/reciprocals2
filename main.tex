@@ -4,6 +4,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{amsfonts}
+\usepackage{tipa}
 
 % ~--  Figures & tables ~-- 
 \usepackage{graphicx}
@@ -39,7 +41,7 @@
   filecolor=magenta,
   citecolor=blue,
   urlcolor=cyan,
-  pdftitle={Testing the Grammatical Status of Reciprocals},
+  pdftitle={How to Study Boundary Phenomena},
   pdfpagemode=FullScreen,
 }
 
@@ -47,10 +49,9 @@
 \usepackage[backend=biber,style=unified,natbib=true,maxbibnames=99]{biblatex}
 \addbibresource{refs.bib}
 
-\title{Testing the Grammatical Status of Reciprocals: \\
-A Quantitative Feature-Based Analysis}
+\title{How to Study Boundary Phenomena:\\English Reciprocals and the Limits of Categorization}
 
-\author{Brett Reynolds \\
+\author{Brett Reynolds \orcidlink{0000-0003-0073-7195} \\
 Humber Polytechnic and University of Toronto \\
 brett.reynolds@humber.ca}
 
@@ -60,274 +61,237 @@ brett.reynolds@humber.ca}
 \maketitle
 
 \begin{abstract}
-\noindent If grammatical categories exhibit homeostatic property cluster structure with boundary regions, what should systematic analysis of boundary phenomena reveal? I investigate this question using English reciprocals \textit{each other} and \textit{one another} as a test case, employing comprehensive feature-based analysis to avoid what Croft calls \enquote{methodological opportunism}. Ordination analysis motivates Jaccard distance as the primary metric and defines comparator frames for three complementary robustness checks applied to the same feature matrix~-- regularized logistic categorization, a permutation test on a matched set, and Bayesian updating of a strong prior. Agreement across methods is treated as internal robustness, not independent convergence. A post hoc generative robustness check with blockwise misclassification puts the reciprocals between anchors with a pronounward tilt (medians $0.614$, $0.756$) and improves masked predictive fit over chance ($-0.371$ vs $-\ln 2$). The classifier assigns the reciprocals near-chance pronoun probabilities (0.485, 0.467) and yields identical predictive log-likelihoods under either labeling ($-54.240$). The permutation test trends toward fused determinatives but is non-significant ($p = 0.294$). Updating a Beta(85,15) prior gives a posterior mean of 0.833 for the pronoun categorization and an odds-update Bayes factor of $\approx 1.14$ in favour of determinatives. The systematic analysis reveals that reciprocals consistently occupy boundary positions across multiple analytical perspectives, with insufficient evidence to warrant reclassification but clear indication of their boundary categorical status. This case illustrates how some phenomena may resist resolution within binary classificatory schemes, and demonstrates methodological approaches for rigorous investigation of such boundary cases.
+\noindent 
+English reciprocals (\textit{each other} and \textit{one another}) exemplify a fundamental challenge in linguistic categorization: how do we rigorously investigate boundary phenomena when our entire dataset consists of just two items that straddle categorical divisions? Traditional approaches risk methodological opportunism by selecting diagnostic tests that support preferred analyses. This paper proposes measuring the \textit{stability of ambiguity} rather than forcing binary decisions. Using a comprehensive profile of 155 morphological, syntactic, semantic, and phonological properties, I locate the reciprocals in multidimensional grammatical space and apply five converging analytical lenses: distance measurement with permutation testing, specification curve analysis across different metrics and feature sets, comparison group robustness checks, mixture calibration, and calibration against known categories. Results consistently show reciprocals occupying a boundary position between canonical pronouns and compound determinatives, with near-equal mixture weights (approximately 50\% pronoun-like, 50\% determinative-like) that remain stable across analytical choices. This stability of ambiguity, rather than decisive categorization, aligns with viewing grammatical categories as homeostatic property clusters with genuine boundaries. The methodology provides a template for transparent investigation of small-$n$ categorization problems, demonstrating how boundary phenomena can be studied rigorously without forcing artificial binary decisions. While reciprocals remain categorized as pronouns in standard frameworks, they occupy the peripheral boundary region alongside morphologically complex items that realize fused grammatical functions.
 \end{abstract}
 
 \section{Introduction}
 
-This paper investigates the nature of grammatical categories by examining boundary phenomena~-- cases where traditional classification schemes face systematic difficulties. If grammatical categories are homeostatic property clusters (HPCs) rather than discrete theoretical bins \parencite{Miller2021WordsSpeciesKinds}, then boundary items should exhibit a characteristic empirical profile: mixed affinities across dimensions of description, instability under reasonable analytical specifications, and resistance to confident categorization even when clear cases provide supervision.
+When linguists categorize boundary phenomena~-- items that straddle categorical divisions~-- we face a compound problem. English reciprocals exemplify this challenge: not only are there just two (\textit{each other} and \textit{one another}), but they also exhibit properties of both pronouns and compound determinatives. How can we rigorously investigate categorical ambiguity when our entire dataset consists of two boundary-dwelling items? Small samples of clear cases pose little difficulty~-- English has few words with the NICER properties \parencite{sag2020lessons}, but their status as verbs is uncontroversial. The challenge emerges when scarce data meets genuine categorial ambiguity, precisely the items linguists argue about.\footnote{Such as the categorial status of \textit{to} \parencite{levine2012toscompany}.}
 
-A complementary motivation comes from the fusion-of-functions architecture developed in \textcite{Payne2007}, where functions (determiner, head, modifier) and categories (determintive, noun, etc.) constitute distinct grammatical primitives. Under restricted conditions, single expressions can realize multiple functions simultaneously~-- yielding compound determinatives like \textit{once}, \textit{twice}, and \textit{thrice} that function as fused determiner-- heads alongside \textit{someone}, \textit{anybody}, and \textit{nothing}. This architecture predicts that morphologically complex items can belong to the determinative category while serving hybrid syntactic roles.
+The traditional solution is to pick diagnostic tests and argue about them. Can it be a subject? Does it inflect for case? But this invites what \textcite{croft2001radical} calls \enquote{methodological opportunism}~-- consciously or not, we select tests that support our preferred analysis. When we have only two items to classify, this cherry-picking becomes especially tempting. 
 
-These frameworks converge on a key prediction: some items will occupy categorical edges not because categories dissolve into gradients, but because distinct mechanisms sustain partially conflicting property bundles. English reciprocals \textit{each other} and \textit{one another} provide an ideal test case. Canonical \textit{CGEL} analysis treats them as pronouns on distributional grounds, yet their morphological composition suggests potential affinities with compound determinatives under the fusion architecture. Rather than staging winner-takes-all reclassification, I use reciprocals to test whether boundary phenomena exhibit the predicted ambiguity profile when multiple analytical lenses interrogate comprehensive linguistic measurements.
+This paper proposes a different approach: instead of seeking a decisive verdict, I measure the \textit{stability of ambiguity}. If grammatical categories are homeostatic property clusters \parencite{Miller2021WordsSpeciesKinds} with genuine boundaries rather than sharp edges, then some items should consistently appear ambiguous no matter how we analyze them.\footnote{Following \textcite{Miller2021WordsSpeciesKinds}, HPC kinds are individuated by property clusters together with mechanisms that cause and sustain those clusters; for word-kinds Miller distinguishes internal cognitive and external social mechanisms. In applying this template to grammatical categories, I treat the feature matrix as an operationalization of the cluster and take the relevant mechanisms to include morphological realization rules, agreement/case systems, entrenched distributional patterns, grammaticalization pathways, and community norms.} The interesting question isn't \enquote{which category?} but \enquote{how stable is the boundary position?}
 
-Methodologically, the question becomes whether systematic analysis returns a stable \textit{pattern of ambiguity} rather than clean categorical assignment. This reframing changes what counts as success: under binary classification approaches, inconclusive results appear as methodological weakness, but under HPC theory, systematic ambiguity at boundaries becomes theoretically informative. To avoid what \citet{croft2001radical} calls \enquote{methodological opportunism}, I employ prespecified complementary approaches~-- ordination-guided distance comparisons, regularized supervised classification, and Bayesian updating from informative priors~-- applied to the same comprehensive feature matrix. Agreement across methods indicates internal robustness against analytical artifacts rather than independent evidential convergence.
+I demonstrate this approach using English reciprocals as a test case. Previous work \parencite{reynolds2021} has already noted their uncertain status, sitting between canonical pronouns and compound determinatives \parencite[Ch. 5 \S9.6]{huddleston2002cambridge}: items like \textit{somebody} and \textit{anybody} that realize fused determiner--head functions \parencite{Payne2007}. The fusion-of-functions architecture predicts that morphologically complex items can belong to the determinative category while serving hybrid syntactic roles, making reciprocals a perfect probe for boundary behaviour.
 
-Because English contains only two reciprocal types, classical hypothesis testing has intrinsically low statistical power. The study therefore emphasizes methodological transparency: reporting all conducted analyses, explicitly quantifying theoretical commitments through Bayesian priors, and examining cross-dimensional behavior directly. This provides methodological and interpretive contributions regardless of whether reciprocal reclassification proves warranted.
+The approach has five components, each addressing a specific challenge in small-$n$ categorization. First, I use a comprehensive feature profile: 155 binary properties covering morphology, syntax, semantics, and phonology. This makes theoretical commitments explicit rather than hiding them across cherry-picked diagnostics. It's like mapping vowel space: instead of checking one or two formants, I measure everything I can.
 
-\section{Methodology}
+Second, I visualize the high-dimensional feature space to build intuition about reciprocals' position. Figure~\ref{fig:mca} uses Multiple Correspondence Analysis \parencite{greenacre2017correspondence}, which naturally handles sparse binary data through $\chi^2$ geometry. But this is purely illustrative. For actual measurement, I use Jaccard distance for reasons explained below. All inferential contrasts operate on these full-dimensional Jaccard distances (with other variants as checks), never on the low-dimensional projections.
 
-% Methodology: opening paragraph (replace your first paragraph under \section{Methodology})
-This study uses multiple, prespecified quantitative lenses to probe empirical predictions that follow from an HPC view of grammatical categories. The goal is not to crown a winner between pronouns and fused determinatives but to test whether reciprocals exhibit the expected ``boundary profile'': cross-dimensional conflict, low decisiveness under supervised categorization, and stability of qualitative diagnosis across reasonable specifications. Each lens interrogates the same binary feature matrix; agreement is therefore read as internal robustness against method-specific artefacts rather than as independent evidential convergence. This approach avoids the methodological opportunism that \citet{croft2001radical} identifies as problematic in traditional grammatical argumentation.
+Third, I test whether patterns could arise by chance. With only two reciprocals, any pattern might be noise. So I scramble the data 5,000 times while preserving its basic structure, asking, \enquote{how often would random scrambling produce patterns this strong?} The results of this indicates whether the reciprocals' boundary position is meaningful or accidental.
 
-\subsection{Data}
+By this point, I've already made several analytical choices: Jaccard distance, specific reference items, a particular test statistic. Each choice is a fork in the path. So fourth, I map what \textcite{GelmanLoken2013} call the \enquote{garden of forking paths} by varying every reasonable alternative and showing all results. Different distance metrics, different comparison groups, different feature sets~-- I try them all and display the full spectrum. If the conclusion depends heavily on arbitrary choices, it should be immediately apparent.
 
-The analysis employs a linguistic feature matrix derived from \citet{reynolds2021}, who systematically encoded the grammatical properties of English determinatives and pronouns following the descriptive framework of \textit{CGEL}. This matrix represents one of the most comprehensive attempts to quantify the distributional and formal properties of these categories in English.
+Fifth, I calibrate against known structure from both directions. Bottom-up: can my methods correctly recover the categories from the \textit{CGEL} framework? Top-down: what category mixture would generate the reciprocal pattern we observe? If the machinery can't identify clear pronouns as pronouns, the whole enterprise fails.
 
-\subsubsection{Data Construction and Provenance}
+Two limitations constrain this entire analysis. First, everything depends on the hand-coded feature matrix~-- if the instrument is flawed, so are the conclusions. Second, with $n = 2$, statistical power is inherently limited. I address these constraints through transparency and multiple robustness checks, but I can't eliminate them.
 
-The original matrix was constructed through systematic analysis of all determinatives and pronouns explicitly identified in \textit{CGEL}, resulting in 138 word forms (73 determinatives and 65 pronouns) characterized across 232 binary features. From these, features applying to a single word form were removed, leaving 157 features. The analyzed items include:
+The obvious objection is that elaborate statistics with only two reciprocals is futile. A phonetic calibration analogy dissolves that worry. Once a language's vowel space is mapped, a single token can be located relative to established categories without collecting more tokens of that type. A lone production near the /i/--/\textipa{I}/ boundary can be characterized as boundary-dwelling; a lone instance of the front rounded vowel \textipa{[y]} in a loan name can be placed outside English's native inventory by its F1--F2--F3 coordinates. The 155-feature matrix plays the same role here: it is the calibrated space. The analyses below do not try to show that reciprocals constitute their own category (which $n=2$ cannot support); they locate them in the calibrated space defined by clear \textit{pronoun} and \textit{determinative} anchors, ask by permutation whether the observed configuration is unusual under the matrix's marginals, and use mixture calibration and specification curves to check whether that location is stable across analytic choices.
 
-\begin{itemize}
-\item Reciprocals: \textit{each other}, \textit{one another} (2 items)
-\item Fused determinatives: \textit{someone}, \textit{anyone}, \textit{anything}, \textit{everything}, \textit{somebody}, \textit{anybody} (6 items)
-\item Other determinatives: 67 additional determinative forms
-\item Pronouns: 63 pronominal forms including personal, interrogative, temporal, and other subtypes
-\end{itemize}
-
-\subsubsection{Feature Types and Encoding}
-
-The 157 features encompass four linguistic dimensions:
-
-\begin{itemize}
-\item Morphological features (68): Including inflectional possibilities, morphological composition, and derivational patterns
-\item Syntactic features (51): Including distributional properties, agreement patterns, and positional constraints
-\item Semantic features (35): Including animacy restrictions, definiteness, quantificational properties, and referential characteristics
-\item Phonological features (3): Basic phonological properties such as initial segments
-\end{itemize}
-
-Each cell in the matrix was binary coded as 1 (\enquote{may exhibit the feature}) or 0 (\enquote{never exhibits the feature}). This encoding follows \citet{crystal1967english}, who pioneered the use of binary feature matrices for lexical categorization.
-
-\subsubsection{Data Limitations and Statistical Implications}
-
-Several aspects of the data construction have implications for the statistical analysis:
-
-Feature Selection and Sources: The features were primarily derived from \textit{CGEL}'s descriptive framework, supplemented by additional linguistic sources and observations \citep{reynolds2021}. While this raises a potential circularity concern~-- \textit{CGEL}'s description of reciprocals might emphasize properties consistent with its pronoun analysis~-- this is mitigated because (i)~the features represent observable grammatical properties that exist independently of theoretical categorization, (ii)~the statistical methods test whether these properties form natural clusters rather than imposing predetermined categories, and (iii)~the comprehensive feature set (157 features) reduces the impact of any individual theoretically-motivated feature.
-
-Binary Encoding: The reduction of potentially gradient phenomena to binary values may obscure important distinctions. This simplification could affect distance calculations, potentially making forms appear more similar or different than they would under a gradient encoding.
-
-High Dimensionality: With 157 features for 138 items, I approach the regime where some distance-based methods become less reliable due to the \enquote{curse of dimensionality} \citep{bellman1961adaptive}. This motivates the use of multiple analytical methods, including dimensionality reduction techniques and methods robust to high-dimensional data.
-
-Single-Coder Reliability: The original coding was performed by a single linguist, with judgments informed by corpus data but without formal inter-annotator agreement measures. Disagreements in feature coding could affect clustering results and distance calculations.
-
-\subsection{Analytical Strategy}
-
-The core question~-- do reciprocals display the HPC boundary profile?~-- requires looking for stability of ambiguity rather than a single thresholded decision. I therefore apply five complementary lenses as specification/robustness checks on the same 157×138 matrix: ordination to visualise structure and motivate distance choice; distance-based similarity within matched and full frames; regularized supervised categorization trained on clear cases; permutation tests on a matched set; and Bayesian updating from an informative prior that encodes the traditional analysis. Because all analyses reuse the same measurements, their outcomes are statistically dependent; consistency across lenses increases internal robustness but does not multiply evidential weight. Disagreement is diagnostic of cross-dimensional splits that, on the HPC picture, are expected at boundaries.
-
-While I didn't pre-register the analysis, I report all analyses conducted, following \citet{GelmanLoken2013}, and keep the specification set small and theory-led (no post-hoc metric fishing). Ordination of the binary matrix motivates Jaccard as the primary distance for presence/absence features and guides comparator selection.
-
-\subsubsection{Exploratory Visualization}
-
-The analysis begins with two complementary ordination techniques to understand the structure of the 157-dimensional feature space. Multiple Correspondence Analysis (MCA) following \citet{Greenacre2017} provides dimensionality reduction specifically designed for categorical data, projecting the full feature matrix into interpretable lower dimensions while preserving the major patterns of association. Principal Coordinates Analysis (PCoA) following \citet{Gower1966} offers an alternative approach that preserves distance relationships from the full feature space, allowing us to visualize how reciprocals position themselves relative to pronouns and determinatives.
-
-These visualization methods serve two purposes: they reveal whether reciprocals cluster with either established category or occupy intermediate positions, and they inform the selection of appropriate distance metrics for subsequent analyses. Since the data consist entirely of binary presence/absence features, specialized techniques for categorical data are essential.
-
-\subsubsection{Distance Metrics and Similarity Assessment}
-
-Based on the exploratory analysis and the sparse binary nature of the data, I establish Jaccard distance as the primary metric for measuring similarity between grammatical forms. Jaccard distance is particularly appropriate for binary presence/absence data because it focuses on shared features while ignoring joint absences~-- two items aren't considered more similar simply because they both lack many features \citep{LegendreLegendre2012, RealVargas1996}. This choice has important implications: it means reciprocals will be deemed similar to other forms based on what grammatical properties they share, not on what they jointly lack.
-
-To make the analysis tractable while preserving different types of evidence, I establish two analytical frames: a matched set of six fused determinatives and six pronouns selected for direct comparison with reciprocals, and the full inventory of 138 forms for categorization modeling. The matched set allows for focused hypothesis testing despite the small number of reciprocal forms, while the full inventory leverages maximum statistical power for machine learning approaches.
-
-\subsubsection{Predictive categorization}
-
-To test whether reciprocals' feature patterns align more closely with pronouns or determinatives, I train logistic regression models with L2 regularization on all non-reciprocal items (136 forms: 63 pronouns, 73 determinatives). The models learn to predict category membership from the 157 linguistic features using 10-fold stratified cross-validation to optimize regularization parameters \citep{HastieTibshiraniFriedman2009}.
-
-This approach treats the categorization question as a prediction problem: if reciprocals truly belong to one category, models trained on that assumption should show better out-of-fold predictive performance than models based on the alternative categorization. I assess both categorization accuracy and probability calibration following \citet{NiculescuMizilCaruana2005}~-- whether predicted probabilities match observed frequencies. The method's key advantage is that it leverages the full feature space more effectively than small-sample permutation tests, providing probability estimates for each reciprocal's category membership.
-
-\subsubsection{Permutation Testing}
-
-To complement the categorization analysis, I employ permutation testing with 10,000 iterations to assess whether reciprocals preferentially cluster with fused determinatives within the matched comparator set. This non-parametric approach \citep{Good2005} makes no distributional assumptions and directly tests the null hypothesis that any observed clustering patterns could have arisen by random chance.
-
-The test works by randomly shuffling category labels 10,000 times to build a null distribution, then comparing the observed similarity pattern to this baseline. If reciprocals consistently appear closer to fused determinatives than would be expected by chance, this provides evidence for recategorization. The method is robust to the sparse, high-dimensional nature of the feature matrix, though it faces an inherent limitation: with only two reciprocal forms in English, conventional statistical power is unattainable.
-
-\subsubsection{Bayesian Inference}
-
-The final analytical component implements Bayesian inference to address a key question: given the strong scholarly consensus favouring the traditional pronoun analysis, how much should the empirical evidence change our confidence in that categorization? This approach provides a principled way to incorporate prior knowledge while remaining open to revision based on data.
-
-I encode the initial scholarly consensus as a prior probability of 0.85 for the pronoun categorization~-- an admittedly subjective quantification of the overwhelming agreement in reference grammars, but one that makes assumptions transparent rather than hidden. Using conjugate beta-binomial models following \citet{GelmanBDA3}, I then calculate how the empirical evidence updates this prior belief.
-
-The Bayesian framework is particularly valuable because it distinguishes between statistical significance and practical significance. Even if permutation tests yield non-significant results due to small sample sizes, the Bayesian analysis can quantify whether the observed patterns represent meaningful evidence for or against recategorization. The analysis also examines sensitivity across alternative prior specifications (0.25--0.95) to ensure conclusions don't depend entirely on the specific prior chosen.
-
-\subsubsection{Robustness check: a generative measurement model (added post hoc)}
-To complement the label-level Beta--Binomial update already reported, I add a small generative measurement model as a robustness check. Let $x_{ij}\in\{0,1\}$ record whether item $i$ exhibits feature $j$, with block $b(j)\in\{\text{morph},\text{phon},\text{sem},\text{synt}\}$. Each item has a latent coordinate $\eta_i\in[0,1]$ encoding its position on a pronoun--determinative continuum. Feature presence follows $\mathrm{logit}\,p_{ij}=\alpha_{b(j)}+\beta_{b(j)}\eta_i+u_j+v_i$, with $u_j\sim\mathcal{N}(0,\tau_f^2)$ (feature difficulty) and $v_i\sim\mathcal{N}(0,\tau_i^2)$ (item heterogeneity). Observed $\tilde{x}_{ij}$ is a misclassified version of $x_{ij}$ with block-specific false positive $\gamma^+_{b(j)}$ and false negative $\gamma^-_{b(j)}$ rates. Clear-category anchors receive weak priors on $\eta$ near 1 (pronouns) or 0 (central determiners); reciprocals’ $\eta$ are estimated. Evaluation uses cell-masking: I randomly mask 15\% of matrix cells, fit the model, and compute the log predictive density for the held-out cells. This check is post hoc and is not used to reweight the evidence from other lenses; it is reported to maintain transparency about all analyses conducted.
+The payoff isn't a definitive recategorization~-- it's a template for investigating boundary phenomena honestly. When we can't increase our sample size (English won't grow more reciprocals any time soon), we can at least be transparent about what the available evidence actually shows. The methods are deliberately portable: other researchers can apply this same toolkit to their own small-$n$ categorization problems with minimal adaptation.
 
 
-\bigskip
-By using these five lenses~-- exploratory ordination, distance-based similarity, supervised categorization, permutation testing, and Bayesian updating~-- I assess stability of the qualitative diagnosis across reasonable specifications on a single dataset, without claiming independent evidential convergence.
+\section{The Challenge of Measuring Grammatical Similarity}
 
-\section{Results}
+When we ask whether reciprocals are pronouns or determinatives, we're really asking how to measure grammatical similarity. Traditional approaches pick a handful of diagnostic tests and declare success when items pattern together. That invites methodological opportunism. To avoid this trap, I use the calibrated instrument from the introduction: a 155-feature feature matrix that treats each word as a point in a high-dimensional space whose axes are grammatical properties.
 
-Across lenses applied to the same data, reciprocals consistently exhibit the boundary profile predicted by the HPC lens: they resist clean binary categorization and occupy an intermediate region of grammatical space. Directional signals sometimes lean toward fused determinatives but remain weak and non-decisive, which is itself expected given the target set of two types.
+The features come from \textcite{reynolds2021}, who coded 232 binary features across 138 word forms. I keep only the 155 that apply to more than one word form~-- this filters out idiosyncratic properties unique to individual items, leaving features that actually help compare categories. They span morphology (66), syntax (50), semantics (36), and phonology (3). With binary coding, every word becomes a 155-bit vector.
 
-\subsection{Visualizing Reciprocals in Grammatical Space}
+Again, the vowel analogy is useful. Once you've mapped a language's vowel space, you can place any new token relative to the established categories. Here, the 155 features are the acoustic dimensions; canonical pronouns and compound determinatives are the reference categories; the 2D ordination is like an F1--F2 plot for visual orientation; and Jaccard distance stands in for perceptual distance.
 
-Two complementary visualization techniques reveal how reciprocals position themselves relative to established categories in the 157-dimensional feature space.
+I use Jaccard because in sparse binary data, shared absences tell you almost nothing~-- the fact that neither \textit{each other} nor \textit{the} can be plural doesn't reveal much about their relationship. What matters are shared presences and conflicts. Jaccard ignores the uninformative zeros and focuses on what counts. The MCA plot in Figure~\ref{fig:mca} is just for intuition; all the actual contrasts use full 155-dimensional distances.
 
-The Multiple Correspondence Analysis (Figure \ref{fig:mca}) projects the full feature matrix into two dimensions capturing 17.1\% of total variance. Reciprocals appear precisely at the categorical boundary~-- they fall outside the pronoun confidence ellipse, but barely, positioning themselves at its very edge near the determinative cluster. This boundary position suggests categorical ambiguity rather than clear membership in either group.
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{plots/mca_reciprocals.png}
-\caption{Multiple Correspondence Analysis biplot. Reciprocals (triangles) appear at the boundary between determinative (red) and pronoun (cyan) clusters. Ellipses represent 68\% confidence regions based on multivariate normal approximation. Dimensions 1--2 capture 17.1\% of total inertia.}
-\label{fig:mca}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{plots/mca_reciprocals.png}
+    \caption{Reciprocals in grammatical feature space visualized with Multiple Correspondence Analysis. Pronouns (cyan) and determinatives (red) form regions; the compound determinatives sit at the interface; \textit{each other} and \textit{one another} (triangles) fall in that same interface.}
+    \label{fig:mca}
 \end{figure}
 
-The Principal Coordinates Analysis based on Jaccard distances (Figure \ref{fig:pcoa}) tells a very similar story, capturing 31.3\% of total variance across its first two dimensions. Here reciprocals cluster once more at the edge of the pronouns, close to the compound determinatives like \textit{someone}, \textit{anyone}, and \textit{everything} in the left portion of the plot, distinctly separated from the main pronoun cluster on the right. The multiplicatives \textit{once}, \textit{twice}, and \textit{thrice}~-- analysed by \citet{Payne2007} as fused determinatives~-- also fall in this vicinity; this parallel placement is thematically consistent with a fusion-of-functions account but is not treated as independent corroboration.
+For comparison, I use two predeclared sets. First, canonical pronouns like \textit{he}, \textit{her}, and \textit{herself}. Second, the compound determinatives from \textcite[Ch. 5 \S9.6]{huddleston2002cambridge}~-- items like \textit{anybody} and \textit{everyone} that realize fused determiner-head functions \parencite{Payne2007}. If morphologically complex reciprocals pattern with anyone, it's probably with these hybrids rather than simple pronouns.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{plots/pcoa_reciprocals.png}
-\caption{Principal Coordinates Analysis based on Jaccard distances. Reciprocals group in the eastern region, separated slightly from the main pronoun cluster on the right and just to the east of the compound determinatives. Axes 1--2 explain 31.3\% of variance (PCo1: 19.8\%, PCo2: 11.5\%).}
-\label{fig:pcoa}
+From here the pipeline is straightforward: plot for orientation, compute distances, shuffle to test significance, vary specifications to check robustness, and calculate mixture weights to summarize position. Each step tackles a specific challenge while keeping the choices transparent.
+
+\section{Testing Whether Patterns Could Arise by Chance}
+
+Having established how to measure distances, I faced a statistical challenge: with only two reciprocals in English, any apparent pattern might simply be noise. I addressed this through permutation testing, specifically using a technique called \enquote{quasiswap}. The logic is this: each word in the dataset has a certain number of properties (e.g., \textit{each other} has 23), and each property applies to a certain number of words (e.g., \texttt{inflects for case} applies to 75). These totals reflect real facts about English~-- that pronouns tend to have case distinctions, that most words can't be gradable, and so on. But what if we kept these basic facts while scrambling which specific words have which specific properties while holding the totals constant? If the reciprocals' proximity to determinatives is meaningful, it should disappear under such scrambling. If it persists, we might just be seeing an artifact of how common or rare certain features happen to be.
+
+The quasiswap algorithm \parencite{miklós2004randomization} performs exactly this controlled scrambling. It rearranges the feature matrix through thousands of small swaps, always preserving how many features each word has and how many words have each feature. So, after 5,000 such rearrangements, how often do scrambled datasets produce distance patterns as extreme as what we actually observe? This tests whether the specific combination of features in reciprocals~-- not just their total number~-- drives their intermediate position.
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.72\textwidth]{plots/permutation_null.png}
+  \caption{Testing whether the reciprocals' intermediate position could arise by chance. The histogram shows distance patterns from 5,000 scrambled versions of the data; the dashed vertical line marks the position of the unscrambled observation. The pattern appears in only 0.6\% of scrambled datasets, suggesting it's not a statistical fluke.}
+  \label{fig:perm_test}
 \end{figure}
 
-The results from these two ordination methods converge the precarity of reciprocals' categorical status: their positioning on the edge of the pronoun group close to the compound determinatives.
+The results are shown in Figure~\ref{fig:perm_test}. For my primary comparison~-- using carefully matched sets of six pronouns and six compound determinatives~-- the observed pattern appeared in only 0.6\% of scrambled datasets ($p = 0.006$). This suggests the reciprocals' intermediate position isn't merely an artifact of which properties happen to be common or rare in English; there's something systematic about their specific combination of features.
 
-\subsection{Similarity Patterns and Nearest Neighbours}
+But two caveats apply. First, I'll reiterate that, with only two reciprocals, any statistical test has limited power. Second, my choice of which six pronouns and six determinatives to compare matters. Different selections might yield different results, a sensitivity I explore in Section~\ref{sec:rotations}. Despite these limitations, the permutation test provides initial evidence that reciprocals' boundary position reflects genuine grammatical structure rather than statistical noise.\footnote{Implementation in \texttt{03\_matched\_set\_robustness.R}; null draws saved as CSV/RDS for reproducibility.}
 
-Examining reciprocals' closest grammatical neighbours provides insight into their feature-based affinities. The two reciprocals are each other's nearest neighbours (Jaccard distance = 0.19), confirming their shared properties despite different morphological composition.
 
-Beyond this pairing, the neighbourhood analysis ($k=5$) revealed mixed signals. For \textit{each other}, the next four closest forms included three pronouns (\textit{themselves}, \textit{tonight}, \textit{today}) and one determinative (\textit{everything}). For \textit{one another}, the pattern split evenly: two pronouns (\textit{themselves}, \textit{tonight}) and two determinatives (\textit{everyone}, \textit{everything}). The consistent appearance of temporal pronouns \textit{tonight} and \textit{today} suggests reciprocals may share specific featural properties with this subcategory .
+\section{The Garden of Forking Paths}
 
-Figure \ref{fig:heatmap} presents Jaccard distances for a focused comparison set of reciprocals, six fused determinatives, and six representative pronouns. Within this subset, reciprocals show marginally closer mean distances to fused determinatives (\textit{each other}: 0.652; \textit{one another}: 0.649) than to the selected pronouns (0.672 and 0.681 respectively). These differences are modest, reinforcing the intermediate status suggested by the ordination analyses. And recall that this represents only a small subset of words.
+As I point out in the introduction, by this point, I have made several analytic choices: Jaccard as the primary distance, specific reference items, a particular test statistic. Each choice is a fork in the path and an opportunity for bias to accumulate. Exploring only one path risks over-interpreting a pattern that might disappear under equally reasonable alternatives.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{plots/distance_heatmap.png}
-\caption{Jaccard distance heatmap for the matched comparator set. Darker blue indicates smaller distances. Reciprocals form their own tight cluster ($d=0.19$) with marginally closer distances to fused determinatives than to pronouns within this subset.}
-\label{fig:heatmap}
+Specification-curve analysis \parencite{simonsohn2020specification} addresses this directly. Instead of defending a single pipeline, I run many plausible pipelines and show all results. Here, I vary the distance metric (Jaccard, Dice, and an IDF-weighted Jaccard) and the feature set (all features, or blockwise ablations such as \enquote{no morphology}, \enquote{no syntax}, etc.). Each combination yields a value of \(\Delta\), where $\Delta = \bar d(\text{reciprocals},\text{compound determinatives})
+                 - \bar d(\text{reciprocals},\text{pronouns})$,
+the mean distance from the reciprocals to compound determinatives minus
+the mean distance from the reciprocals to pronouns.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{plots/spec_curve.png}
+    \caption{Specification curve for $\Delta$. Each point shows the observed contrast under a combination of distance metric (color), penalty (shape), and feature block exclusion (panels). Positive values indicate the reciprocals are closer to compound determinatives; negative values indicate they are closer to pronouns; zero marks the boundary. The dashed line is the pronoun--determinative dividing line.}
+    \label{fig:spec_curve}
 \end{figure}
 
-\subsection{Machine Learning categorization: Ambiguity}
+Figure~\ref{fig:spec_curve} shows two clear patterns. First, the sign of \(\Delta\) is stable across distance metrics (Jaccard, Dice, IDF--weighted Jaccard) and penalties (ridge, elastic net): most specifications land on the same side of zero. Second, only one block flips the sign~-- when morphology is \emph{excluded} (panel \enquote{morph}), \(\Delta<0\) and the reciprocals look more pronoun-like. With all features included (panel \textit{none}) \(\Delta>0\), and removing semantics pushes \(\Delta\) further positive (more determinative-like). Removing syntax or phonology leaves small, positive contrasts near the baseline. This pattern suggests that morphological features carry most of the determinative-ward signal, whereas semantic features contribute a pronoun-ward pull; syntax and phonology are comparatively weak in this contrast.
 
-To leverage the full 157-dimensional feature space more effectively than small-sample comparisons allow, I trained regularized logistic regression models on all non-reciprocal items (136 forms: 63 pronouns, 73 determinatives). If reciprocals truly belong to one category, models should predict their membership with high confidence.
 
-The results reveal ambiguity. The classifier assigned both reciprocals probabilities near random chance: \textit{each other} received P(pronoun) = 0.485 and \textit{one another} received P(pronoun) = 0.467. These near-0.5 probabilities indicate the statistical model finds reciprocals genuinely intermediate~-- they could equally well belong to either category based on their comprehensive feature patterns.
+What the specification curve does \emph{not} address is design sensitivity from the particular 6+6 matched sets used in the permutation contrast; that is investigated separately by rotating the matched sets in Section \ref{sec:rotations}.
 
-Model comparison provides additional evidence for this interpretation. When I compared predictive performance under alternative labellings (treating reciprocals as pronouns versus determinatives), both approaches yielded identical log-likelihoods to three decimal places: $-54.240$. This equivalence suggests reciprocals fit equally poorly~-- or equally well~-- in either category from a predictive modelling perspective.
+\section{The Importance of Comparison Groups}
+\label{sec:rotations}
 
-The calibration analysis revealed moderate reliability in the model's probability estimates (Brier score decomposition: 0.262), indicating the near-chance predictions reflect genuine uncertainty rather than model failure.
+I had chosen specific pronouns and determinatives for comparison based on theoretical considerations, but different choices may yield different contrasts. To assess design sensitivity, I repeated the analysis 100 times, each time randomly selecting six pronouns and six compound determinatives from the eligible pools while holding all other steps fixed.
 
-\subsection{Dimensional Analysis: Conflicting Signals Across Linguistic Levels}
-
-The source of reciprocals' intermediate status becomes clearer when examining different types of linguistic features separately. Table \ref{tab:blocks} presents mean Jaccard distances from reciprocals to pronouns versus fused determinatives across four feature dimensions.
-
-\begin{table}[htbp]
-\centering
-\caption{Feature block analysis: Mean Jaccard distances from reciprocals to pronouns versus fused determinatives}
-\label{tab:blocks}
-\begin{tabular}{lcccc}
-\toprule
- & \multicolumn{2}{c}{\textit{each other}} & \multicolumn{2}{c}{\textit{one another}}\\
-Feature Block & To Pronouns & To Fused Det & To Pronouns & To Fused Det\\
-\midrule
-Morphological & 0.612 & 0.634 & 0.609 & 0.631\\
-Syntactic & 0.723 & 0.687 & 0.734 & 0.682\\
-Semantic & 0.651 & 0.669 & 0.648 & 0.665\\
-Phonological & 0.714 & 0.698 & 0.714 & 0.698\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The analysis reveals systematic conflicts across linguistic levels. Morphological and semantic features align reciprocals more closely with pronouns~-- they share properties like anaphoric reference and lack of internal modification possibilities. In contrast, syntactic and phonological features show the opposite pattern, with reciprocals appearing more similar to fused determinatives in their distributional behaviour and sound structure.
-
-The blockwise split~-- morphology/semantics closer to pronouns, syntax/phonology closer to fused determinatives~-- is exactly the cross-dimensional conflict the HPC lens anticipates for boundary items, and is unlikely to be an artifact of a single feature or metric. They pattern like pronouns in some respects and like determinatives in others, making them genuinely hybrid forms that resist clean categorization.
-
-\subsection{Permutation Test: Trending but Non-Significant}
-
-The permutation test examined whether reciprocals cluster significantly closer to fused determinatives than to pronouns within the matched comparison set. Both reciprocals showed closer mean distances to fused determinatives, with an average difference of $\Delta = 0.026$ (where positive values indicate proximity to fused determinatives).
-
-However, this trend falls short of statistical significance. The permutation test with 10,000 iterations yielded $p = 0.294$ for the mean difference test and $p = 0.484$ for the count-based test. The non-significant results don't necessarily indicate absence of effect~-- with only two reciprocal forms, conventional statistical power is unattainable. The analysis can detect only very large categorical differences.
-
-\subsection{Bayesian Evidence: Minimal Update from Strong Prior}
-
-The Bayesian analysis addresses a crucial question: given the overwhelming scholarly consensus favouring the pronoun analysis, how much should the empirical evidence change our confidence in that categorization?
-
-Starting with a Beta(85,15) prior that encodes 85\% confidence in the traditional pronoun analysis, the data provide a modest update. The posterior mean shifts to 0.833~-- a small downward revision reflecting weak evidence against the pronoun categorization. The corresponding Bayes factor yields BF$_{\text{det:pron}} \approx 1.14$, meaning the empirical evidence provides only slightly more support for the determinative categorization than for the pronoun analysis.
-
-On Jeffreys' scale for interpreting Bayes factors \citep{KassRaftery1995}, values near 1.0 represent evidence \enquote{not worth more than a bare mention}, while \enquote{strong} evidence requires BF $\geq 20$. The observed BF of 1.14 falls firmly in the \enquote{inconclusive} range.
-
-Figure \ref{fig:sensitivity} shows this conclusion holds across alternative prior specifications. Even with extremely strong initial confidence in the pronoun analysis (prior = 0.95), the posterior shifts only minimally. The evidence consistently provides weak support for determinatives, but never enough to substantially revise prior beliefs regardless of their strength.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{plots/bayesian_sensitivity.png}
-\caption{Bayesian sensitivity analysis showing how different prior beliefs about reciprocal classification (x-axis) update to posterior beliefs (y-axis) given the empirical evidence. The red dashed line marks the prior used in the main analysis (0.85). Both binary and continuous updating methods yield nearly identical results.}
-\label{fig:sensitivity}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{plots/matched_subset_robustness.png}
+    \caption{Sensitivity of $\Delta$ to the choice of comparison groups. The histogram shows permutation tail areas for $\Delta$ across 100 rotations of six pronoun and six compound determinative anchors. The dashed line marks the prespecified comparison set ($\Delta$ tail area $=0.006$). Most rotations yield larger tail areas (median $=0.309$); only 13\% fall below 0.05.}    \label{fig:rotations}
 \end{figure}
 
-\paragraph{Generative robustness check (complete–enumeration setting).}
-Anchors validate the scale: personal pronouns concentrate near the pronoun pole (medians $\eta\approx0.93$ across \textit{she}, \textit{you}, \textit{I}, \textit{me}, \textit{he}, \textit{him}, \textit{it}, \textit{them}, \textit{us}, \textit{they}), while central determiners sit near the opposite pole (medians $\eta\approx0.07$--$0.10$ across \textit{the}, \textit{a}, \textit{this}, \textit{that}, \textit{these}, \textit{those}, \textit{all}, \textit{no}, \textit{some}, \textit{more}). The reciprocals fall between these anchors with a pronounced pronounward tilt: \textit{each other} has $\eta$ mean $0.694$ (5--95\,\%: $0.053$--$0.999$; median $0.745$) and \textit{one another} has $\eta$ mean $0.689$ (5--95\,\%: $0.087$--$0.999$; median $0.727$). Out-of-cell predictive accuracy, assessed by holding out a random 15\,\% of cells, improves over two simple baselines: average $\Delta\mathrm{elpd}$ per masked cell is $+0.052\ (\mathrm{SE}=0.004)$ relative to a per-feature prevalence model and $+0.170\ (\mathrm{SE}=0.009)$ relative to a per-item prevalence model. Posterior predictive expectations track row and column totals well (illustrated in Table~\ref{tab:2}), and the recovered geometry respects the observed Jaccard structure without collapsing it: nearest-neighbour overlap at $k{=}5$ averages $0.158$ (5--95\,\%: $0.114$--$0.203$) and a Procrustes correlation between observed and posterior-replicated PCoA scores averages $0.740$ (5--95\,\%: $0.685$--$0.783$). Taken together, the anchors confirm scale calibration and the reciprocals’ latent positions remain boundary-consistent under a generative measurement model in a complete-enumeration setting.
-
-\begin{table}[htbp]\centering
-\caption{Latent positions $\eta$ (pronoun~$\to$~determinative) from the generative robustness check. Summaries are posterior means with 5--95\,\% intervals in parentheses.}\label{tab:2}
-\begin{tabular}{lcc}
-\toprule
-Item & Mean & 5--95\,\% \\
-\midrule
-\textit{each other}  & 0.694 & (0.053,\ 0.999) \\
-\textit{one another} & 0.689 & (0.087,\ 0.999) \\
-\addlinespace
-Pronoun anchors (median) & 0.930 & (0.850,\ 0.970) \\
-Determiner anchors (median) & 0.085 & (0.032,\ 0.191) \\
-\bottomrule
-\end{tabular}
-\end{table}
+Figure~\ref{fig:rotations} shows wide variation across rotations.\footnote{Implementation: \texttt{03\_matched\_set\_robustness.R}; the specific canonical items are listed in \texttt{matched\_subset\_manifest.txt}.} The prespecified set yields a permutation tail area of \(0.006\); across rotations the median tail area is \(0.309\), and 13 out of 100 runs fall below \(0.05\). I treat \(0.05\) as a reference line rather than a decision rule. With such small $n$, significant results are especially vulnerable to Type~S (sign) and Type~M (magnitude) errors \parencite{gelman2014types}, so the more informative approach is to summarise the distribution of $\Delta$ across rotations rather than to spotlight a single tail area. The substantive point is that $\Delta$ is design-sensitive to the choice of comparators: the prespecified set lands near the lower tail (rank \(3/100\)), but many equally reasonable comparator sets do not produce extreme tail areas. Accordingly, I focus on the effect itself~-- the distance contrast \(\Delta\)~-- and on how \(\Delta\) varies across rotations, using the rotations as a descriptive multiverse \parencite{steegen2016increasing} that quantifies uncertainty due to researcher degrees of freedom rather than as a filter for statistical significance.
 
 
 
-\subsection{Synthesis: Genuine Intermediacy with Weak Determinative Lean}
+\section{Simulating the Boundary}
 
-Taken together, the lenses indicate categorical ambivalence rather than clear membership. The permutation test shows a small, non-significant tilt toward fused determinatives ($p=0.294$); the classifier assigns near-chance pronoun probabilities (0.485, 0.467) with identical predictive fit under alternative labels ($-54.240$); and the Bayesian update from a strong prior yields only a minimal shift (posterior 0.833; BF $\approx 1.14$ for determinatives). This configuration matches the boundary predictions: low decisiveness under supervision and specification-stable ambiguity.
+To build intuition about what these statistical patterns mean grammatically, I constructed a simple generative model. Think of grammatical categories as recipes: pronouns combine ingredients in certain proportions, determinatives in others. A boundary item would use a mixed recipe~-- perhaps 70\% pronoun ingredients, 30\% determinative. The two category profiles are estimated from the anchor items with the reciprocals held out; the exercise asks how much of each profile best predicts a reciprocal’s observed properties.\footnote{Concretely, the category profiles are fit on the anchors only; for a given weight $w$ the blend’s predictive score for a reciprocal’s 155-bit feature vector is computed under a proper scoring rule (log loss), and $\hat w$ is the maximizer. Implementation in \texttt{04\_weight\_calibration.R}; calibration data in the repository.}
 
-This pattern suggests reciprocals occupy an intermediate region of grammatical space, with different affinities emerging along different linguistic dimensions and falls far short of the decisive support needed to overturn the traditional categorization.
+The simulator implements this idea with a mixture weight $w$ that ranges from 0 to 1. When $w = 1$, the simulator generates features like a typical pronoun profile; when $w = 0$, like a typical determinative profile. For values in between, it mixes the two patterns~-- at $w = 0.7$, for instance, it is 70\% pronoun-like and 30\% determinative-like. Read $w$ as a predictive index of boundary position, not as a literal claim about composition.
+
+I then asked: what mixture weight would make the simulator best match the reciprocals’ observed feature patterns under the same scoring rule? This is like asking: if reciprocals are intermediate between the two anchor profiles, what blend best predicts their properties?
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{plots/weight_calibration.png}
+    \caption{Predictive blending of pronoun and compound determinative profiles. Curves show predictive fit as the mixture weight $w$ varies; dashed lines mark the best-fitting weights for each reciprocal. Both are near the midpoint: $\hat w=0.534$ for \textit{each other}, $\hat w=0.487$ for \textit{one another}.}
+    \label{fig:weight_cal}
+\end{figure}
+
+Figure~\ref{fig:weight_cal} reveals the answer: reciprocals are almost exactly half-and-half. To match the properties of \textit{each other}, the best blend is about 0.53 pronoun-like; for \textit{one another}, about 0.49 pronoun-like.
+
+This provides another lens on the same phenomenon. Whether we visualize grammatical space, measure distances, run permutation contrasts, or calibrate this simple blend, reciprocals consistently appear at the boundary~-- not 0.9 pronoun or 0.8 determinative, but roughly split down the middle.
+
+Two caveats apply. First, reciprocals are not literally probability mixtures of two kinds; the simulator provides an interpretable, one-number summary of where they sit relative to the anchor profiles. Second, reasonable ways of scoring the match, or modest feature ablations, shift the weights slightly but keep both reciprocals near 0.5, in line with the earlier specification-curve pattern.
+
+
+\section{Checking the Instruments}
+
+Throughout these analyses, I have treated the feature matrix as a measurement model~-- but what if the measurements themselves are problematic? I first ask whether the statistical machinery can recover known structure. This is like checking a scale with a kilogram weight and a feather before weighing something ambiguous.
+
+I fit a simple model that predicts each binary feature from the item’s category label with modest adjustment terms and weak regularization, and then draw replicated datasets from the fitted model. If the category signal is real, the replicates should partly reproduce the observed structure without overfitting.\footnote{Concretely, for feature $j$ on item $i$, $y_{ij}\sim\mathrm{Bernoulli}(\pi_{ij})$ with $\mathrm{logit}\,\pi_{ij}=\alpha_j+\beta_j\mathbf{1}\{c_i=\text{pronoun}\}$ and ridge regularization on $\beta_j$; draws are parametric bootstrap replicates (posterior draws if a Bayesian fit is used). Reciprocals are held out wherever predictions for them are reported.}
+
+I then ask two questions. Global geometry: do replicated datasets preserve the large-scale arrangement (which items cluster with which) under the same ordination? Local neighbourhoods: do they preserve nearest-neighbour relations around anchors?
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{plots/ppc_procrustes_hist.png}
+        \caption{Predictive check for global structure. Histogram: distribution of the Procrustes statistic under replicated datasets; vertical line: observed statistic.}
+        \label{fig:ppc_procrustes}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{plots/ppc_knn_diff_hist.png}
+        \caption{Predictive check for local structure. Histogram: distribution of $k$-NN overlap around anchors ($k$ fixed across runs); vertical line: observed overlap.}
+        \label{fig:ppc_knn}
+    \end{subfigure}
+    \caption{Predictive checks. (a) Global structure: distribution of Procrustes fit statistics across replicated datasets (histogram) with the observed statistic marked (vertical line). (b) Local structure: distribution of nearest-neighbour overlaps under replication, with the observed overlap marked.}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{plots/calibration.png}
+    \caption{Reliability diagram under cross-validation, following \textcite{niculescu2005predicting}. Predicted probabilities (x-axis) track observed frequencies (y-axis), showing approximate calibration: when the model predicts 70\% probability for the pronoun label, about 70\% of held-out items are pronouns.}
+    \label{fig:calibration}
+\end{figure}
+
+The model passes these basic predictive checks (Figures~\ref{fig:ppc_procrustes}--\ref{fig:calibration}). Replicates maintain reasonable global geometry and preserve about 65.5\% of local neighbourhood structure around anchors. The reliability diagram shows that when the classifier assigns, say, 70\% probability to the pronoun label, the realised frequency on held-out items is near that level~-- probabilities are roughly calibrated rather than systematically over- or under-confident.\footnote{For the reciprocals, the classifier assigns near-chance pronoun probabilities (0.485 for \textit{each other}, 0.467 for \textit{one another}); masked predictive log-likelihood is identical under either labelling ($-54.240$), and per-item cross-entropy is $0.371$ versus a chance baseline $\ln 2 \approx 0.693$.}
+
+Perfect reproduction is neither expected nor desired. The checks indicate that the measurement model carries real signal about categorical structure: clear pronouns and clear compound determinatives are distinguishable under the same machinery, which makes the reciprocals’ ambiguity informative rather than an artefact of a broken instrument.
+
+
+
+\section{What We Learn About Grammatical Boundaries}
+
+Taken together, the lenses applied to the same measurement model point in the same direction: the reciprocals occupy a boundary position between pronouns and compound determinatives. The distance summaries place them between the two regions; the permutation contrast is extreme on the prespecified comparator set but design-sensitive across rotations (median tail area 0.309; 13\% below 0.05); the specification curve is stable in sign though modest in magnitude; the predictive blend calibrates at near-equal weights for both items; and the supervised probabilities are near chance. This is internal robustness across analyses of one feature matrix, not independent confirmation from distinct datasets.
+
+This pattern matches the homeostatic property-cluster view of categories. The reciprocals exhibit stable ambiguity with cross-dimensional tension rather than a decisive recategorization or a failure of measurement. Morphology supplies most of the determinative-ward pull; semantics supplies a smaller pronoun-ward pull; syntax and phonology contribute little to this particular contrast. Within this instrument, additional statistical machinery is unlikely to yield a clean assignment because the conflict is real rather than an artefact of a specific pipeline; changing the conclusion would require different measurements or external evidence, not a different threshold.
+
+The methodological lesson is general. Boundary items should be expected~-- and tested~-- to show stable ambiguity under reasonable analytic choices. Single diagnostics or cherry-picked features force binary decisions; comprehensive profiles, prespecified lenses, and summaries that propagate design uncertainty instead map the topology of grammatical space, including its boundary regions, and make clear what is robust within the chosen measurement model.
+
 
 \section{Discussion}
 
-On an HPC view, success at a boundary is not a decisive reclassification but a stable pattern of ambiguity accompanied by cross-dimensional conflict. That is the profile reciprocals exhibit here. Across lenses that make different invariance assumptions yet interrogate the same measurements, reciprocals sit at the edge of the pronoun region in ordinations, show mixed nearest neighbours, attract near-chance supervised probabilities with tied predictive fit (0.485, 0.467; log-likelihood $-54.240$ under either labelling), yield only a minimal Bayesian shift from an informative prior (posterior $0.833$ from Beta(85,15), BF $\approx 1.14$ for determinatives), and display a blockwise split with morphology/semantics aligning more to pronouns while syntax/phonology lean toward fused determinatives. 
+On an HPC view, success at a boundary isn't a decisive recategorization but a stable pattern of ambiguity accompanied by cross-dimensional conflict. That is the profile reciprocals exhibit here. Across lenses that make different invariance assumptions yet interrogate the same measurements, reciprocals sit at the edge of the pronoun region in ordinations, show mixed nearest neighbours, attract near-chance supervised probabilities with tied predictive fit (0.485, 0.467; log-likelihood $-54.240$ under either labelling), and display a blockwise split with morphology leaning determinative-ward,\footnote{This likely reflects pronouns' tendency to inflect for case, which reciprocals resist.} semantics leaning pronoun-ward, and syntax/phonology contributing little.
 
-Read through the HPC lens, the generative model reproduces decisive separation for anchors while placing reciprocals at the boundary with a stable pronounward tilt, consistent with the ordination, distance, permutation, and supervised results. Because all lenses interrogate the same measurements, agreement is internal robustness rather than independent convergence. The original Beta--Binomial update (posterior mean $0.833$ for the pronoun categorization; odds-update BF $\approx 1.14$ favouring determinatives) remains reported for completeness but is less informative in a complete-enumeration setting without a natural out-of-sample.
+Read through the HPC lens, the mixture calibration reproduces decisive separation for anchors while placing reciprocals at the boundary with near-parity placement, consistent with the ordination, distance, permutation, and supervised results. Because all lenses interrogate the same measurements, agreement is internal robustness rather than independent convergence.
 
-This interpretation also clarifies what the results do not show. The analyses do not accumulate independent evidential weight; all procedures reuse the same hand-coded matrix. Agreement across lenses therefore counts as internal robustness against method-specific artefacts rather than as independent convergence. Nor do the numbers license reclassification. The permutation contrast trends toward fused determinatives but remains non-significant ($p=0.294$), and the Bayes factor sits near unity, which on standard interpretive scales is evidentially negligible \parencite{KassRaftery1995}. Under an HPC reading, those very features~-- weak directionality, non-decisive tests, and stability of the qualitative diagnosis across reasonable specifications~-- are precisely what a genuine boundary is expected to look like given the target population of two types.
+This interpretation also clarifies what the results don't show. The analyses don't accumulate independent evidential weight; all procedures reuse the same hand-coded matrix. Agreement across lenses therefore counts as internal robustness against method-specific artifacts rather than as independent convergence. Nor do the numbers license recategorization. On the predeclared matched set the permutation contrast is extreme ($p=0.006$), but across rotated comparison sets it centres on non-significance (median $p=0.309$, 13\% $<0.05$). Under an HPC reading, those very features~-- weak directionality, non-decisive tests, and stability of the qualitative diagnosis across reasonable specifications~-- are precisely what a genuine boundary is expected to look like given the target population of two types.
 
-The fusion-of-functions architecture provides a complementary grammatical backdrop \parencite{Payne2007}. If category and function are distinct primitives and fused determiner-- head structures are grammatically real, then morphologically complex items can be determinatives by category while serving fused functions in NP. That architecture predicts pressure toward categorical edges when different mechanisms sustain partially conflicting property bundles. The present measurements are consistent with such pressure for the reciprocals: they behave pronoun-like on some feature classes and determinative-like on others. At the same time, retaining the canonical \textit{CGEL} pronoun analysis as the prior default is methodologically appropriate; the data here do not overturn it, and the framework shown here makes explicit what kinds of evidence would.
+The fusion-of-functions architecture provides a complementary grammatical backdrop \parencite{Payne2007}. If category and function are distinct primitives and fused determiner--head structures are grammatically real, then morphologically complex items can be determinatives by category while serving fused functions in NP. That architecture predicts pressure toward categorical edges when different mechanisms sustain partially conflicting property bundles. The present measurements are consistent with such pressure for the reciprocals: they behave pronoun-like on some feature classes and determinative-like on others. At the same time, retaining the canonical \textit{CGEL} pronoun analysis as the prior default is methodologically appropriate; the data here don't overturn it, and the framework shown here makes explicit what kinds of evidence would do so.
 
-Seen more broadly, the study's contribution is methodological and interpretive rather than classificatory. It operationalises a way to examine boundary phenomena that avoids selective diagnostic shopping \parencite{croft2001radical}: prespecify a small set of sensible lenses; interpret agreement as internal robustness on one dataset; make prior theoretical commitments explicit; and report the full specification surface rather than only favourable summaries. Inconclusive tests cease to be mere failures when they co-occur with cross-dimensional conflict and a stable ambiguity pattern; they become data about the structure of categories if those categories are homeostatic clusters \parencite{Miller2021WordsSpeciesKinds}.
+Seen more broadly, the study's contribution is methodological and interpretive rather than classificatory. It operationalizes a way to examine boundary phenomena that avoids selective diagnostic shopping \parencite{croft2001radical}: prespecify a small set of sensible lenses; interpret agreement as internal robustness on one dataset; make prior theoretical commitments explicit; and report the full specification surface rather than only favourable summaries. Inconclusive tests cease to be mere failures when they co-occur with cross-dimensional conflict and a stable ambiguity pattern; they become data about the structure of categories if those categories are homeostatic clusters \parencite{Miller2021WordsSpeciesKinds}.
 
 \subsection{Limitations, scope conditions, and disconfirmation}
 
-All findings are conditional on a single, theory-informed, hand-coded binary measurement model. Features are binarised, single-coder, and CGEL-dependent; this raises construct-validity and reliability concerns. I partly offset these with blockwise analyses and metric choice motivated by ordination, but stronger guarantees would require multi-annotator coding with reliability estimates or corpus-derived distributional features that reduce theory-dependence. Target scarcity constrains inferential resolution: English has two reciprocal types, so any null-hypothesis test contrasting reciprocals with comparators has low power, and supervised categorization produces only two probabilities of primary interest. Multiplicity and researcher degrees of freedom are addressed by prespecifying a small, theory-led set of lenses and reporting all analyses; nonetheless, specification choices remain scope conditions on the results. External validity is restricted to English and to the CGEL-based inventory; cross-linguistic generalisation is a matter for new data.
+All findings are conditional on a single, theory-informed, hand-coded binary measurement model. Features are binarised, single-coder, and CGEL-dependent; this raises construct-validity and reliability concerns. I partly offset these with blockwise analyses and metric choice motivated by ordination, but stronger guarantees would require multi-annotator coding with reliability estimates or corpus-derived distributional features that reduce theory-dependence. Target scarcity constrains inferential resolution: English has two reciprocal types, so any null-hypothesis test contrasting reciprocals with comparators has low power, and supervised categorization produces only two probabilities of primary interest. Multiplicity and researcher degrees of freedom are addressed by prespecifying a small, theory-led set of lenses and reporting all analyses; nonetheless, specification choices remain scope conditions on the results. External validity is restricted to English and to the CGEL-based inventory; cross-linguistic generalization is a matter for new data.
 
-The framework also supplies clear disconfirmation criteria for this case. Outcomes that would count against the boundary diagnosis include: alignment of morphology, syntax, semantics, and phonology on the same pole; calibrated supervised probabilities near 1.0 under one labelling together with superior predictive fit; disappearance of ambiguity under reasonable distance metrics or regularisation choices; and stability of those outcomes under feature-subset resampling. None of these criteria is met here.
+The framework also supplies clear disconfirmation criteria for this case. Outcomes that would count against the boundary diagnosis include: alignment of morphology, syntax, semantics, and phonology on the same pole; calibrated supervised probabilities near 1.0 under one labelling together with superior predictive fit; disappearance of ambiguity under reasonable distance metrics or regularization choices; and stability of those outcomes under feature-subset resampling. None of these criteria is met here.
 
 \subsection{Implications and outlook}
 
-The present case is intended to illustrate how to study boundary phenomena responsibly when categories are treated as homeostatic clusters. The objective is not to force a verdict on reciprocals but to refine the diagnostics that register boundary behaviour on the very measurement model already in use.
+The present case is intended to illustrate how to study boundary phenomena responsibly when categories are treated as homeostatic clusters. The objective isn't to force a verdict on reciprocals but to refine the diagnostics that register boundary behaviour on the very measurement model already in use.
 
-A first priority is to characterise dependence rather than to “repair” individual codings in a large, noisy matrix. What matters is which parts of the measurement model underwrite the boundary diagnosis. Influence diagnostics for distance-based summaries (feature leverage on Jaccard neighbourhoods), blockwise ablations, and adversarial recoding of plausible high-leverage features jointly map an internal robustness surface: which modest, theory-motivated perturbations do and do not alter the qualitative outcome. This keeps the focus on stability of ambiguity rather than on accumulating additional evidence.
+A first priority is to characterize dependence rather than to \enquote{repair} individual codings in a large, noisy matrix. What matters is which parts of the measurement model underwrite the boundary diagnosis. Influence diagnostics for distance-based summaries (feature leverage on Jaccard neighbourhoods), blockwise ablations, and adversarial recoding of plausible high-leverage features jointly map an internal robustness surface: which modest, theory-motivated perturbations do and don't alter the qualitative outcome. This keeps the focus on stability of ambiguity rather than on accumulating additional evidence.
 
-A second priority is calibration against control items. Clear pronouns and clear compound determinatives should behave as anchors under the same lenses: high-confidence, aligned outcomes for anchors and ambiguity for reciprocals. Reporting anchor performance turns robustness from a general claim into a concrete diagnostic. If ambiguity appears for anchors, the pipeline is uninformative; if it localises to reciprocals, the boundary reading gains credibility without appealing to data beyond the current inventory.
+A second priority is calibration against control items. Clear pronouns and clear compound determinatives should behave as anchors under the same lenses: high-confidence, aligned outcomes for anchors and ambiguity for reciprocals. Reporting anchor performance turns robustness from a general claim into a concrete diagnostic. If ambiguity appears for anchors, the pipeline is uninformative; if it localizes to reciprocals, the boundary reading gains credibility without appealing to data beyond the current inventory.
 
 A third priority is to use token-level evidence, where available, as a diagnostic of boundary dispersion rather than as a route to a type-level decision. Treat the lexeme as a distribution over constructions and modification profiles, and compare simple, predeclared dispersion summaries (e.g. entropy over syntactic frames; divergence from anchor frame distributions) to the anchors. Under a cluster view, a boundary item is expected to show broader, more heterogeneous contextual support than clear-category anchors. A hierarchical analysis can pool information without conflating multiple types; the goal is to quantify dispersion as a property of a boundary item, not to recast token counts as votes.
 
-These steps remain within English and within the existing theoretical commitments. They raise evidential quality by making the dependence structure of the present results explicit, by checking behaviour against anchors, and~-- where feasible~-- by quantifying boundary-like dispersion in usage. That programme is congruent with the study's aim: to show how boundary cases can be investigated rigorously under an HPC lens without presuming that a decisive reclassification is either necessary or available.
+These steps remain within English and within the existing theoretical commitments. They raise evidential quality by making the dependence structure of the present results explicit, by checking behaviour against anchors, and~-- where feasible~-- by quantifying boundary-like dispersion in usage. That programme is congruent with the study's aim: to show how boundary cases can be investigated rigorously under an HPC lens without presuming that a decisive recategorization is either necessary or available.
 
+While this analysis focuses on English reciprocals within established theoretical frameworks, field linguists face analogous challenges with boundary phenomena in understudied languages. The core insight~-- that stable ambiguity can be more informative than forced categorization~-- applies even without elaborate statistical machinery. A field linguist documenting, say, Oceanic classifiers that show both nominal and verbal properties, might adapt this approach by: (1) documenting the full range of conflicting properties rather than privileging select diagnostics, (2) explicitly comparing to clear anchors in each category, and (3) acknowledging boundary status in reference materials rather than forcing binary decisions. The statistical framework presented here may be impractical for initial documentation, but the principle of transparent, multi-lens investigation of boundary phenomena remains valuable.
 
 
 \section{Conclusion}
 
-If grammatical categories are homeostatic property clusters with genuine boundary regions, boundary items should display cross-dimensional conflict, low decisiveness under supervised categorization, and qualitative stability across reasonable analytical specifications. English reciprocals exhibit exactly that profile on a comprehensive, theory-informed feature matrix. The evidence is internally robust but not decisive, and it does not warrant reclassification. Its value is methodological and interpretive: a template for analysing categorical boundaries without methodological opportunism, clear criteria for disconfirmation, and a roadmap to higher-powered tests via cross-linguistic and token-level designs with stronger measurement.
+If grammatical categories are homeostatic property clusters \parencite{Miller2021WordsSpeciesKinds} with fuzzy boundaries rather than sharp edges, we need methods that can detect and characterize those boundaries~-- especially when we're working with tiny samples. This paper offers one such method, demonstrated on English reciprocals but designed for broader application.
+
+The core insight is simple: stop trying to force binary decisions on boundary phenomena. Instead, measure whether the ambiguity itself is stable. Across every lens I applied~-- distance measurements, statistical classifiers, permutation tests, specification curves, generative models~-- reciprocals consistently appeared at the boundary between pronouns and compound determinatives. They're about 50\% pronoun-like, 50\% determinative-like, and this ratio barely budges no matter how I analyze them.
+
+This stability of ambiguity is informative. It tells us that reciprocals aren't just hard to classify due to noisy data or poor methods~-- they're genuinely intermediate. Their morphology pulls them toward the compound determinatives of \textcite{Payne2007}, their semantics toward pronouns. Within this measurement model, additional machinery is unlikely to overturn the boundary reading without new measurements or external evidence. But remember: this is internal robustness on a single instrument, not independent convergence across datasets.
+
+For linguists facing similar problems, here's the practical checklist:
+\begin{enumerate}
+    \item Build comprehensive feature profiles (don't cherry-pick diagnostics)
+    \item Let visualization guide distance metrics (use ordination first)
+    \item Test patterns against scrambled baselines (especially with small $n$)
+    \item Vary specifications systematically (show all results)
+    \item Calibrate against clear cases (verify known structure)
+\end{enumerate}
+
+The same two limitations I noted initially remain. Everything depends on the hand-coded feature matrix~-- transparent and theory-grounded, but still one person's coding. And with only two reciprocals, we're measuring position in calibrated space rather than making population inferences~-- the analyses characterize where these specific items fall, not whether reciprocals as a class differ from other categories. These constraints are inherent to the problem, not failures of method.
+
+But within these constraints, the approach delivers something valuable: a way to study boundary phenomena that's both rigorous and honest about uncertainty. We don't need to pretend every word fits neatly into a predetermined box. Some words, like reciprocals, live at the boundaries, and that's a grammatical fact worth documenting carefully.
+
+The methods transfer directly to other small-$n$ categorization problems. Whether you're investigating modal auxiliaries, discourse particles, or any other small group with uncertain categorical status, this same toolkit applies. The code is available, the procedures are documented, and the logic is transparent.
+
+The reciprocals remain categorized as pronouns in standard grammars including \textit{CGEL}, and nothing here overturns that categorization. What I've shown is that they're pronouns in the way that peripheral members belong to categories~-- technically included but far from the prototype, occupying the same boundary region as the compound determinatives that \textcite{Payne2007} identifies as realizing fused grammatical functions. That's not a failure of categorization; it's a successful characterization of grammatical reality.
 
 
 \clearpage
