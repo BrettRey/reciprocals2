@@ -1,169 +1,390 @@
-# 03_matched_set_robustness.R — rotate matched subsets with shared permutations
-# Canonical subset + K rotations; reuse the same permuted matrices for every subset;
-# report per-subset two-sided p around the perm-mean; save a one-line appendix summary.
+# Robustness check: Do reciprocals remain intermediate across different comparison sets?
+#
+# A critical question: Does our finding depend on which specific pronouns and
+# determinatives we compare against? We test this by:
+# 1. Defining a "canonical" comparison set (the clearest examples)
+# 2. Creating many alternative comparison sets through random sampling
+# 3. Using permutation tests to assess significance for each set
+#
+# Key innovation: We use the SAME permuted matrices for all subsets, ensuring
+# fair comparison across different item selections. This reveals whether our
+# result is robust or depends on cherry-picked comparisons.
 
 suppressPackageStartupMessages({
-  library(tidyverse); library(Matrix); library(proxy); library(vegan)
+  library(tidyverse)  # Data manipulation
+  library(Matrix)     # Sparse matrices
+  library(proxy)      # Distance metrics
+  library(vegan)      # Ecological statistics (for quasiswap permutation)
+  library(gridExtra)   # For arranging multiple plots
 })
+
 set.seed(2025)
-dir.create("out", showWarnings=FALSE)
+dir.create("out", showWarnings = FALSE)
 
-# ---------- Load ----------
-dat <- read.csv("matrix_clean.csv", stringsAsFactors=FALSE, check.names=FALSE)
-stopifnot(all(c("lemma","class") %in% names(dat)))
-items <- dat$lemma
-y_raw <- factor(dat$class, levels=c("determinative","pronoun"))
-X <- as.matrix(dat[, setdiff(names(dat), c("lemma","class"))]); storage.mode(X) <- "numeric"; X[is.na(X)] <- 0
-rownames(X) <- items
+# ========== Load feature matrix ==========
+data <- read.csv("matrix_clean.csv", stringsAsFactors = FALSE, check.names = FALSE)
+stopifnot(all(c("lemma", "class") %in% names(data)))
 
-pron_all <- items[y_raw=="pronoun"]
-det_all  <- items[y_raw=="determinative"]
-recips <- intersect(c("each_other","one_another"), items)
-stopifnot(length(recips)==2)
+items <- data$lemma
+categories <- factor(data$class, levels = c("determinative", "pronoun"))
 
-# fused-det set
-fused_col <- names(dat)[grepl("fused", names(dat), ignore.case=TRUE)][1]
-is_fused <- if(!is.na(fused_col)) dat[[fused_col]]==1 else rep(FALSE, nrow(dat))
-fused_all <- items[y_raw=="determinative" & is_fused]
-stopifnot(length(fused_all) >= 6)
+feature_matrix <- as.matrix(data[, setdiff(names(data), c("lemma", "class"))])
+storage.mode(feature_matrix) <- "numeric"
+feature_matrix[is.na(feature_matrix)] <- 0
+rownames(feature_matrix) <- items
 
-# ---------- Helpers ----------
-as_mat <- function(D){ M <- as.matrix(D); rn <- attr(D, "Labels"); rownames(M) <- colnames(M) <- rn; M }
-mean_delta_for_sets <- function(Mdist, recip_ids, pron_ids, fused_ids){
-  delta_item <- function(item_id){
-    m_pron <- mean(Mdist[item_id, pron_ids], na.rm = TRUE)
-    m_fuse <- mean(Mdist[item_id, fused_ids], na.rm = TRUE)
-    m_pron - m_fuse
-  }
-  mean(vapply(recip_ids, delta_item, numeric(1)))
+# Identify our groups
+all_pronouns <- items[categories == "pronoun"]
+all_determinatives <- items[categories == "determinative"]
+reciprocals <- intersect(c("each_other", "one_another"), items)
+stopifnot(length(reciprocals) == 2)
+
+# Identify fused determinatives (e.g., somebody, everything)
+# These are our comparison baseline as they incorporate pronominal elements
+fused_column <- names(data)[grepl("fused", names(data), ignore.case = TRUE)][1]
+if (!is.na(fused_column)) {
+  is_fused <- data[[fused_column]] == 1
+} else {
+  is_fused <- rep(FALSE, nrow(data))
 }
-p_two_sided <- function(T_obs, T_null){
-  T0 <- mean(T_null)
-  p  <- (sum(abs(T_null - T0) >= abs(T_obs - T0)) + 1) / (length(T_null) + 1)
-  list(T0 = T0, p = p)
+all_fused <- items[categories == "determinative" & is_fused]
+stopifnot(length(all_fused) >= 6)  # Need enough for meaningful subsets
+
+# ========== Helper functions ==========
+
+# Convert distance object to labeled matrix
+as_labeled_matrix <- function(dist_obj) {
+  mat <- as.matrix(dist_obj)
+  labels <- attr(dist_obj, "Labels")
+  rownames(mat) <- colnames(mat) <- labels
+  mat
 }
 
-# ---------- Subset design ----------
-n_per_class <- min(6, length(setdiff(fused_all, recips)), length(setdiff(pron_all, recips)))
-canon_fused <- head(sort(setdiff(fused_all, recips)), n_per_class)
-canon_pron  <- head(sort(setdiff(pron_all,  recips)), n_per_class)
-
-K <- 100
-rot_fused <- replicate(K, sample(setdiff(fused_all, recips), n_per_class), simplify = FALSE)
-rot_pron  <- replicate(K, sample(setdiff(pron_all,  recips), n_per_class), simplify = FALSE)
-
-# ---------- Restrict to used rows and draw permutations once ----------
-all_items <- rownames(X)
-idx <- function(v) match(v, all_items)
-recip_ids <- idx(recips)
-canon_fused_ids <- idx(canon_fused); canon_pron_ids <- idx(canon_pron)
-rot_fused_ids  <- lapply(rot_fused, idx); rot_pron_ids <- lapply(rot_pron, idx)
-
-rows_used <- unique(c(recip_ids, canon_fused_ids, canon_pron_ids, unlist(rot_fused_ids), unlist(rot_pron_ids)))
-X_used <- X[rows_used, , drop = FALSE]; lab_used <- rownames(X_used)
-
-B <- 5000; burn <- 1500   # adjust up for the paper
-message(sprintf("Permuting a %d x %d presence/absence matrix once for B=%d permutations...",
-                nrow(X_used), ncol(X_used), B))
-perm <- vegan::permatswap(X_used, method = "quasiswap", mtype = "prab", fixedmar = "both", times = B, burnin = burn)
-
-# index maps within X_used
-map_id <- function(orig_ids){ match(all_items[orig_ids], lab_used) }
-recip_u <- map_id(recip_ids)
-canon_fused_u <- map_id(canon_fused_ids); canon_pron_u <- map_id(canon_pron_ids)
-rot_fused_u <- lapply(rot_fused_ids, map_id); rot_pron_u <- lapply(rot_pron_ids, map_id)
-
-# ---------- Observed stats on X_used ----------
-D_obs <- proxy::dist(X_used, method = "Jaccard"); M_obs <- as_mat(D_obs)
-T_obs_canon <- mean_delta_for_sets(M_obs, recip_u, canon_pron_u, canon_fused_u)
-T_obs_rot   <- vapply(seq_len(K), function(k) mean_delta_for_sets(M_obs, recip_u, rot_pron_u[[k]], rot_fused_u[[k]]), numeric(1))
-
-# ---------- Null stats for all subsets (share the permutations) ----------
-T_null_canon <- numeric(B)
-T_null_rot   <- matrix(NA_real_, nrow = B, ncol = K)
-
-pb <- txtProgressBar(min = 0, max = B, style = 3)
-for (b in seq_len(B)) {
-  Zu <- perm$perm[[b]]
-  D_b <- proxy::dist(Zu, method = "Jaccard"); Mb <- as_mat(D_b)
-  T_null_canon[b] <- mean_delta_for_sets(Mb, recip_u, canon_pron_u, canon_fused_u)
-  for (k in seq_len(K)) {
-    T_null_rot[b, k] <- mean_delta_for_sets(Mb, recip_u, rot_pron_u[[k]], rot_fused_u[[k]])
-  }
-  if (b %% 200 == 0) saveRDS(list(T_null_canon = T_null_canon[1:b],
-                                  T_null_rot = T_null_rot[1:b, , drop = FALSE]),
-                             file = sprintf("out/pp_null_partial_b%05d.rds", b))
-  setTxtProgressBar(pb, b)
+# Core metric: How much closer are reciprocals to pronouns vs fused determinatives?
+# Positive values = more pronoun-like; negative = more determinative-like
+compute_delta <- function(distance_matrix, reciprocal_items, pronoun_items, fused_items) {
+  
+  # For each reciprocal, compute its affinity
+  reciprocal_affinities <- vapply(reciprocal_items, function(recip) {
+    # Mean distance to pronouns
+    dist_to_pronouns <- mean(distance_matrix[recip, pronoun_items], na.rm = TRUE)
+    # Mean distance to fused determinatives  
+    dist_to_fused <- mean(distance_matrix[recip, fused_items], na.rm = TRUE)
+    # Difference (positive = closer to pronouns)
+    dist_to_pronouns - dist_to_fused
+  }, numeric(1))
+  
+  # Average across reciprocals
+  mean(reciprocal_affinities)
 }
-close(pb)
 
-canon_p <- p_two_sided(T_obs_canon, T_null_canon)
-rot_p   <- lapply(seq_len(K), function(k) p_two_sided(T_obs_rot[k], T_null_rot[, k]))
+# Two-sided p-value around the permutation mean
+# This tests whether observed value differs from what permutation predicts
+compute_two_sided_p <- function(observed_value, null_distribution) {
+  null_mean <- mean(null_distribution)
+  
+  # How extreme is our observation relative to the null mean?
+  observed_deviation <- abs(observed_value - null_mean)
+  null_deviations <- abs(null_distribution - null_mean)
+  
+  # P-value: proportion of null values at least as extreme
+  # Add 1 to numerator and denominator (conservative adjustment)
+  p_value <- (sum(null_deviations >= observed_deviation) + 1) / (length(null_distribution) + 1)
+  
+  list(null_mean = null_mean, p_value = p_value)
+}
 
-# ---------- Assemble tidy results ----------
-res_canon <- tibble(
-  fused = paste(canon_fused, collapse = ";"),
-  pron  = paste(canon_pron,  collapse = ";"),
-  T_obs = T_obs_canon, T0 = canon_p$T0, p_two_sided = canon_p$p
+# ========== Design comparison subsets ==========
+# We'll test multiple ways of selecting comparison items
+
+# How many items per class in each subset?
+subset_size <- min(6, 
+                   length(setdiff(all_fused, reciprocals)), 
+                   length(setdiff(all_pronouns, reciprocals)))
+
+# Canonical subset: alphabetically first items (reproducible selection)
+canonical_fused <- head(sort(setdiff(all_fused, reciprocals)), subset_size)
+canonical_pronouns <- head(sort(setdiff(all_pronouns, reciprocals)), subset_size)
+
+# Random rotation subsets: different selections of items
+n_rotations <- 100
+rotated_fused <- replicate(n_rotations, 
+                          sample(setdiff(all_fused, reciprocals), subset_size), 
+                          simplify = FALSE)
+rotated_pronouns <- replicate(n_rotations, 
+                            sample(setdiff(all_pronouns, reciprocals), subset_size), 
+                            simplify = FALSE)
+
+# ========== Prepare data for permutation testing ==========
+# Extract only the rows we'll actually use (more efficient)
+
+# Helper to get indices
+get_indices <- function(item_names) match(item_names, items)
+
+reciprocal_indices <- get_indices(reciprocals)
+canonical_fused_idx <- get_indices(canonical_fused)
+canonical_pronoun_idx <- get_indices(canonical_pronouns)
+rotated_fused_idx <- lapply(rotated_fused, get_indices)
+rotated_pronoun_idx <- lapply(rotated_pronouns, get_indices)
+
+# All rows we need
+all_used_indices <- unique(c(
+  reciprocal_indices,
+  canonical_fused_idx,
+  canonical_pronoun_idx,
+  unlist(rotated_fused_idx),
+  unlist(rotated_pronoun_idx)
+))
+
+# Subset the feature matrix
+feature_subset <- feature_matrix[all_used_indices, , drop = FALSE]
+subset_items <- rownames(feature_subset)
+
+# ========== Generate permuted matrices ==========
+# The quasiswap algorithm maintains row and column sums while randomizing
+# This is crucial: it preserves how many features each item has AND
+# how often each feature appears, testing only the association pattern
+
+n_permutations <- 5000  # Number of permuted datasets
+burnin <- 1500         # Initial swaps to ensure randomization
+
+cat(sprintf("Generating %d permuted matrices (this may take a moment)...\n", 
+            n_permutations))
+cat("Using quasiswap: preserves both row sums (item feature counts) and\n")
+cat("column sums (feature frequencies) while breaking item-feature associations.\n\n")
+
+permutation_results <- vegan::permatswap(
+  feature_subset, 
+  method = "quasiswap",     # Maintains exact row and column totals
+  mtype = "prab",           # Presence-absence data
+  fixedmar = "both",        # Fix both margins (rows and columns)
+  times = n_permutations,
+  burnin = burnin
 )
-res_rot <- tibble(
-  fused = vapply(rot_fused, paste, character(1), collapse = ";"),
-  pron  = vapply(rot_pron,  paste, character(1), collapse = ";"),
-  T_obs = T_obs_rot,
-  T0    = vapply(rot_p, `[[`, numeric(1), "T0"),
-  p_two_sided = vapply(rot_p, `[[`, numeric(1), "p")
-)
-all_res <- bind_rows(mutate(res_canon, subset="canonical"),
-                     mutate(res_rot,   subset="rotation"))
-write.csv(all_res, "out/matched_subset_robustness.csv", row.names = FALSE)
 
-# ---------- Manifest for appendix ----------
+# Map indices to the subset matrix
+map_to_subset <- function(original_indices) {
+  match(items[original_indices], subset_items)
+}
+
+reciprocal_subset_idx <- map_to_subset(reciprocal_indices)
+canonical_fused_subset <- map_to_subset(canonical_fused_idx)
+canonical_pronoun_subset <- map_to_subset(canonical_pronoun_idx)
+rotated_fused_subset <- lapply(rotated_fused_idx, map_to_subset)
+rotated_pronoun_subset <- lapply(rotated_pronoun_idx, map_to_subset)
+
+# ========== Compute observed statistics ==========
+observed_distances <- proxy::dist(feature_subset, method = "Jaccard")
+observed_dist_matrix <- as_labeled_matrix(observed_distances)
+
+# Delta for canonical subset
+observed_delta_canonical <- compute_delta(observed_dist_matrix,
+                                         reciprocal_subset_idx,
+                                         canonical_pronoun_subset,
+                                         canonical_fused_subset)
+
+# Delta for each rotation
+observed_delta_rotations <- vapply(seq_len(n_rotations), function(k) {
+  compute_delta(observed_dist_matrix,
+               reciprocal_subset_idx,
+               rotated_pronoun_subset[[k]],
+               rotated_fused_subset[[k]])
+}, numeric(1))
+
+# ========== Compute null distributions ==========
+# For each permuted matrix, compute delta for ALL subsets
+# This ensures fair comparison: same permutations test all subsets
+
+cat("Computing null distributions across all subsets...\n")
+
+null_delta_canonical <- numeric(n_permutations)
+null_delta_rotations <- matrix(NA_real_, 
+                              nrow = n_permutations, 
+                              ncol = n_rotations)
+
+progress_bar <- txtProgressBar(min = 0, max = n_permutations, style = 3)
+
+for (perm in seq_len(n_permutations)) {
+  # Get permuted matrix
+  permuted_matrix <- permutation_results$perm[[perm]]
+  
+  # Compute distances
+  permuted_distances <- proxy::dist(permuted_matrix, method = "Jaccard")
+  permuted_dist_matrix <- as_labeled_matrix(permuted_distances)
+  
+  # Delta for canonical subset under this permutation
+  null_delta_canonical[perm] <- compute_delta(permuted_dist_matrix,
+                                             reciprocal_subset_idx,
+                                             canonical_pronoun_subset,
+                                             canonical_fused_subset)
+  
+  # Delta for each rotation under this permutation
+  for (k in seq_len(n_rotations)) {
+    null_delta_rotations[perm, k] <- compute_delta(permuted_dist_matrix,
+                                                  reciprocal_subset_idx,
+                                                  rotated_pronoun_subset[[k]],
+                                                  rotated_fused_subset[[k]])
+  }
+  
+  # Save intermediate results periodically
+  if (perm %% 200 == 0) {
+    saveRDS(list(canonical = null_delta_canonical[1:perm],
+                rotations = null_delta_rotations[1:perm, , drop = FALSE]),
+           file = sprintf("out/permutation_checkpoint_%05d.rds", perm))
+  }
+  
+  setTxtProgressBar(progress_bar, perm)
+}
+close(progress_bar)
+
+# ========== Statistical testing ==========
+# Compute p-values for each subset
+
+canonical_test <- compute_two_sided_p(observed_delta_canonical, null_delta_canonical)
+
+rotation_tests <- lapply(seq_len(n_rotations), function(k) {
+  compute_two_sided_p(observed_delta_rotations[k], null_delta_rotations[, k])
+})
+
+# ========== Compile results ==========
+results_canonical <- tibble(
+  fused_items = paste(canonical_fused, collapse = "; "),
+  pronoun_items = paste(canonical_pronouns, collapse = "; "),
+  observed_delta = observed_delta_canonical,
+  null_mean = canonical_test$null_mean,
+  p_value = canonical_test$p_value,
+  subset_type = "canonical"
+)
+
+results_rotations <- tibble(
+  fused_items = vapply(rotated_fused, paste, character(1), collapse = "; "),
+  pronoun_items = vapply(rotated_pronouns, paste, character(1), collapse = "; "),
+  observed_delta = observed_delta_rotations,
+  null_mean = vapply(rotation_tests, `[[`, numeric(1), "null_mean"),
+  p_value = vapply(rotation_tests, `[[`, numeric(1), "p_value"),
+  subset_type = "rotation"
+)
+
+all_results <- bind_rows(results_canonical, results_rotations)
+write.csv(all_results, "out/matched_subset_robustness.csv", row.names = FALSE)
+
+# ========== Document the canonical subset ==========
 sink("out/matched_subset_manifest.txt")
-cat("Canonical fused-determinatives:\n"); cat(paste0("  - ", canon_fused, collapse = "\n")); cat("\n\n")
-cat("Canonical pronouns:\n");           cat(paste0("  - ", canon_pron,  collapse = "\n"));  cat("\n")
+cat("CANONICAL COMPARISON SETS\n")
+cat("=" , strrep("=", 40), "\n\n")
+cat("Fused determinatives used for comparison:\n")
+cat(paste0("  • ", canonical_fused, collapse = "\n"))
+cat("\n\n")
+cat("Pronouns used for comparison:\n")
+cat(paste0("  • ", canonical_pronouns, collapse = "\n"))
+cat("\n")
 sink()
 
-# ---------- Plots ----------
-p_scatter <- ggplot(all_res, aes(T_obs, p_two_sided, color = subset)) +
-  geom_point(alpha = .7) + geom_hline(yintercept = .05, linetype = 2) +
-  labs(x = "Observed Δ (pron − fused)", y = "Two-sided p (around null mean)", title = "Matched-subset robustness")
-p_hist <- ggplot(filter(all_res, subset == "rotation"), aes(p_two_sided)) +
-  geom_histogram(bins = 30) +
-  geom_vline(xintercept = res_canon$p_two_sided, linetype = 2) +
-  labs(x = "p(two-sided)", title = "Distribution across rotations; dashed = canonical")
+# ========== Diagnostic plots ==========
+cat("\nCreating diagnostic plots...\n")
 
+# Plot 1: Observed delta vs p-value for all subsets
+plot_significance <- ggplot(all_results, 
+                           aes(observed_delta, p_value, color = subset_type)) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "red") +
+  geom_hline(yintercept = 0.10, linetype = "dotted", color = "orange") +
+  scale_color_manual(values = c(canonical = "blue", rotation = "gray40")) +
+  labs(x = "Observed Δ (positive = pronoun-like)",
+       y = "Two-sided p-value",
+       title = "Robustness across different comparison sets",
+       subtitle = "Each point represents a different subset selection") +
+  theme_minimal()
+
+# Plot 2: Distribution of p-values across rotations
+rotation_p_values <- filter(all_results, subset_type == "rotation")$p_value
+canonical_p <- results_canonical$p_value
+
+plot_p_distribution <- ggplot(data.frame(p = rotation_p_values), aes(p)) +
+  geom_histogram(bins = 30, fill = "gray70", color = "black", linewidth = 0.2) +
+  geom_vline(xintercept = canonical_p, 
+            linetype = "dashed", color = "blue", linewidth = 1) +
+  geom_vline(xintercept = 0.05, linetype = "dotted", color = "red") +
+  labs(x = "p-value",
+       y = "Count",
+       title = "Distribution of p-values across random subsets",
+       subtitle = "Blue dashed = canonical subset; Red dotted = α = 0.05") +
+  theme_minimal()
+
+# Save combined plot
 png("out/matched_subset_robustness.png", width = 1400, height = 600, res = 150)
-print(p_scatter); print(p_hist); dev.off()
+gridExtra::grid.arrange(plot_significance, plot_p_distribution, ncol = 2)
+dev.off()
 
-# ---------- One-line appendix summary ----------
-rot <- filter(all_res, subset=="rotation")$p_two_sided
+# ========== Summary statistics for paper ==========
+# Where does the canonical p-value fall in the distribution?
+canonical_percentile <- ecdf(rotation_p_values)(canonical_p)
 
-# Canonical p as a percentile of rotation p's
-canon_percentile <- ecdf(rot)(res_canon$p_two_sided)
-extra <- sprintf("Canonical p percentile among rotations: %.1f%%", 100*canon_percentile)
+# Robustness metrics
+prop_significant_05 <- mean(rotation_p_values < 0.05)
+prop_significant_10 <- mean(rotation_p_values < 0.10)
 
-txt <- sprintf(
-  "Canonical two-sided p = %.3f\nRotations: median p = %.3f; q05 = %.3f; q95 = %.3f; Pr(p<.05) = %.3f; Pr(p<.10) = %.3f\n%s",
-  res_canon$p_two_sided,
-  median(rot), quantile(rot,.05), quantile(rot,.95),
-  mean(rot < .05), mean(rot < .10),
-  extra
-)
+summary_text <- sprintf(
+  "ROBUSTNESS SUMMARY\n%s\n\n",
+  strrep("=", 50)
+) %>%
+  paste0(sprintf(
+    "Canonical subset:\n  p-value = %.3f\n  Percentile among rotations = %.1f%%\n\n",
+    canonical_p,
+    100 * canonical_percentile
+  )) %>%
+  paste0(sprintf(
+    "Across %d random subsets:\n", n_rotations
+  )) %>%
+  paste0(sprintf(
+    "  Median p-value = %.3f\n",
+    median(rotation_p_values)
+  )) %>%
+  paste0(sprintf(
+    "  Range = [%.3f, %.3f]\n",
+    min(rotation_p_values), max(rotation_p_values)
+  )) %>%
+  paste0(sprintf(
+    "  %% with p < 0.05 = %.1f%%\n",
+    100 * prop_significant_05
+  )) %>%
+  paste0(sprintf(
+    "  %% with p < 0.10 = %.1f%%\n",
+    100 * prop_significant_10
+  ))
 
-writeLines(txt)
-writeLines(txt, "out/matched_subset_robustness.txt")
+cat(summary_text)
+writeLines(summary_text, "out/matched_subset_robustness.txt")
 
-# --- Canonical permutation null plot (Δ under quasiswap) ---
-suppressPackageStartupMessages(library(tidyverse))
+# ========== Visualize the permutation null distribution ==========
+# Show what we're testing against for the canonical subset
 
-null_df <- tibble(delta = T_null_canon)
-p <- ggplot(null_df, aes(delta)) +
-  geom_histogram(bins = 40, linewidth = 0.2) +
-  geom_vline(xintercept = mean(T_null_canon), linetype = 3) +   # permutation mean E0[Δ]
-  geom_vline(xintercept = T_obs_canon,  linetype = 2) +         # observed Δ
-  labs(title = "Permutation null for Δ (quasiswap, B = 5,000)",
-       x = expression(Delta~"(under null)"),
-       y = "count") +
+null_distribution <- tibble(delta = null_delta_canonical)
+
+plot_null <- ggplot(null_distribution, aes(delta)) +
+  geom_histogram(bins = 40, fill = "lightblue", color = "black", linewidth = 0.2) +
+  geom_vline(xintercept = mean(null_delta_canonical), 
+            linetype = "solid", linewidth = 1) +
+  geom_vline(xintercept = observed_delta_canonical, 
+            linetype = "dashed", color = "red", linewidth = 1.2) +
+  annotate("text", 
+          x = observed_delta_canonical, 
+          y = Inf, 
+          label = "Observed", 
+          vjust = 2, hjust = -0.1, color = "red") +
+  annotate("text", 
+          x = mean(null_delta_canonical), 
+          y = Inf, 
+          label = "Null mean", 
+          vjust = 2, hjust = 1.1) +
+  labs(title = "Permutation test: Canonical subset",
+       subtitle = sprintf("B = %d permutations preserving marginal totals (quasiswap)", 
+                         n_permutations),
+       x = "Δ (pronoun affinity)",
+       y = "Count") +
   theme_minimal(base_size = 12)
 
-ggsave("out/permutation_null.png", p, width = 7, height = 4.5, dpi = 300, bg = "white")
+ggsave("out/permutation_null.png", plot_null, 
+       width = 7, height = 4.5, dpi = 300, bg = "white")
+
+cat("\nRobustness analysis complete. Results saved to out/\n")
