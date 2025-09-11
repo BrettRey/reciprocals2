@@ -1,0 +1,130 @@
+\documentclass[12pt]{article}
+
+% Encoding and fonts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% Basic formatting
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{setspace}
+\doublespacing
+
+% For texttt + detokenize
+\usepackage{etoolbox}
+
+% For \textquotesingle
+\usepackage{textcomp}
+
+% For linguistics examples (if you want example numbering)
+\usepackage{linguex}
+
+% Optional but nice for descriptions
+\usepackage{enumitem}
+
+% For tables
+\usepackage{longtable}
+\usepackage{booktabs}
+
+% Helper macro to show column names verbatim
+\newcommand{\col}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\providecommand{\col}[1]{\texttt{\detokenize{#1}}}
+
+\section{Reader\textquotesingle s guide and codebook for \texttt{matrix\_clean.csv}}
+
+\subsection{What the cells mean}
+Cells are coded as 1 when the lexeme named by the row has the property named by the column, and 0 otherwise. There are no missing values in the released matrix.
+
+\subsection{Column families}
+For readability, the columns can be grouped as follows. Family labels are not part of the CSV; they are provided here purely as an expository aid.
+\begin{itemize}
+\item \textit{FORM:word-part} --- orthographic/morphological components used to build complex lexemes (e.g., \textit{any}+ \textit{body} \(\to\) \textit{anybody}). A 1 in these columns indicates that the row-lemma contains the component.
+\item \textit{PARADIGM} --- inflectional oppositions or case/distribution labels (e.g., distinct plural form; occurrence in subject/object slots).
+\item \textit{FORM} --- non-paradigmatic form properties (compounding, initial-letter diagnostics, availability of genitive clitic, derivational relations).
+\item \textit{FUNC} --- clausal/nominal functions (predicative complement, fused determinative head, partitive head, vocative, tag-subject, etc.).
+\item \textit{DIST} --- distributional environments (subject, object, \textit{there}-existentials).
+\item \textit{COMPAT} --- compatibility with particular dependents (predeterminatives; degree adverbs; post-head \textit{else}/\textit{more}; expletive intensifier \textit{the hell}).
+\item \textit{SEL} --- selectional restrictions on heads (count vs.\ non-count; number).
+\item \textit{SEM} --- lexical-semantic or discourse features (definiteness, polarity, deixis, gender, wh-/free-choice, reciprocal/reflexive, cardinal/temporal/locative series).
+\item \textit{PRAG} --- pragmatic/prosodic idiosyncrasies (obligatory stress after particles; reduplication).
+\end{itemize}
+
+\subsection{Word-part columns (FORM:word-part)}
+These columns mark morphological/orthographic components that appear in complex forms. The complete set comprises: \col{a}, \col{another}, \col{any}, \col{body}, \col{certain}, \col{day}, \col{each}, \col{each_other}, \col{either}, \col{ever}, \col{every}, \col{few}, \col{her}, \col{him}, \col{it}, \col{its}, \col{little}, \col{many}, \col{many_a}, \col{my}, \col{no}, \col{no_one}, \col{one}, \col{one_s}, \col{other}, \col{our}, \col{ours}, \col{self}, \col{some}, \col{their}, \col{theirs}, \col{them}, \col{they}, \col{thing}, \col{to}, \col{us}, \col{we}, \col{what}, \col{whatever}, \col{where}, \col{which}, \col{whichever}, \col{who}, \col{whoever}, \col{whom}, \col{whose}, \col{whosoever}, \col{you}, \col{your}, \col{yours}.
+
+For example, the row for \textit{anybody} has \col{any}=1 and \col{body}=1; the row for \textit{everyone} has \col{every}=1 and \col{one}=1.
+
+\subsection{Targeted glosses and diagnostics}
+Short definitions, diagnostics, and examples for columns likely to be opaque. CGEL page references are provided where available. Note that column headings vary in their grammatical structure and capitalisation. These variations reflect the original coding scheme and have been preserved.
+
+\begin{description}
+\item[\col{genitive_case}] (CGEL 455--458, 467--483) Item bears genitive case marking. Coded 1 for: possessive pronouns (\textit{mine}, \textit{yours}, \textit{hers}), possessive determiners (\textit{my}, \textit{your}, \textit{her}), genitive wh-forms (\textit{whose}), and forms accepting genitive clitic (\textit{each other\textquotesingle s}). \textit{Diagnostic:} occurs in genitive constructions or bears genitive morphology.
+
+\item[\col{nominative_case}] (CGEL 455--467) Occurs in nominative positions (subject of finite clause). Coded 1 for: subject pronouns (\textit{I}, \textit{he}, \textit{she}, \textit{we}, \textit{they}), most determinatives when functioning as fused heads, and reciprocals. \textit{Diagnostic:} subject of finite clause. \textit{Example schema:} \textit{X arrived}.
+
+\item[\col{accusative_case}] (CGEL 455--467) Occurs in accusative positions. Coded 1 for: object pronouns (\textit{me}, \textit{him}, \textit{her}, \textit{us}, \textit{them}), determinatives functioning as fused heads in object position, and reciprocals. \textit{Diagnostic:} object of transitive verb or complement of preposition. \textit{Example schema:} \textit{We saw X}; \textit{for X}.
+
+\item[\col{inflects_for_case}] (CGEL 455--467) Has morphologically distinct case forms within paradigm. Coded 1 for: personal pronouns with nominative/accusative/genitive alternations (\textit{I/me/my}, \textit{he/him/his}) and wh-pronouns (\textit{who/whom/whose}). \textit{Diagnostic:} paradigm shows case alternation.
+
+\item[\col{paradigm_has_distinct_plural_form}] (CGEL 353--358, 1504--1511) Has suppletive or irregular plural within paradigm. Coded 1 for: demonstratives (\textit{this/these}, \textit{that/those}). \textit{Diagnostic:} singular/plural suppletion.
+
+\item[\col{does_not_inflect}] (CGEL 353--356) Invariant for number, case, and degree. Coded 1 for: invariant determinatives (\textit{every}, \textit{any}, \textit{no}, \textit{each}, \textit{the}). \textit{Diagnostic:} lacks morphological alternations.
+
+\item[\col{functions_as_predicative_complement}] (CGEL 225, 253, 263--267, 528) Can serve as predicative complement. Coded 1 for: personal pronouns, demonstrative pronouns, possessive pronouns, and many fused-head determinatives. \textit{Diagnostic:} post-copular position. \textit{Example:} \textit{That was mine/me/something}.
+
+\item[\col{functions_as_marker_of_coordination}] (CGEL 356, 377, 1305--1309) Functions as correlative coordinator. Coded 1 for only: \textit{both}, \textit{either}, \textit{neither}. \textit{Diagnostic:} part of correlative construction. \textit{Examples:} \textit{both X and Y}, \textit{either X or Y}, \textit{neither X nor Y}.
+
+\item[\col{functions_as_fused_determiner_head}] (CGEL 416--418, 529, 538) Determinative functioning as fused-head in NP. Coded 1 for: most determinatives (\textit{each}, \textit{all}, \textit{many}, \textit{some}, etc.) but not \textit{the}, \textit{a}, or primary possessives. \textit{Diagnostic:} determinative without following nominal head. \textit{Examples:} \textit{Each arrived}; \textit{I saw many}.
+
+\item[\col{functions_as_head_of_partitive_construction}] (CGEL 333, 411--419) Heads partitive NP. Coded 1 for: quantificational determinatives (\textit{all}, \textit{many}, \textit{most}, \textit{some}, etc.), cardinals, demonstratives, and superlatives. \textit{Diagnostic:} \textit{X of NP}. \textit{Examples:} \textit{many of them}, \textit{three of the students}.
+
+\item[\col{appears_in_subject}] (CGEL 455--467) Occurs as (head of) subject NP. Coded 1 for: all personal pronouns, most determinatives functioning as fused heads, reciprocals, and fused-head compounds. \textit{Diagnostic:} subject position. \textit{Example schema:} \textit{X arrived}.
+
+\item[\col{appears_in_object}] (CGEL 455--467) Occurs as (head of) object NP. Coded 1 for: accusative pronouns, most determinatives as fused heads, reciprocals. \textit{Diagnostic:} object position. \textit{Example schema:} \textit{We saw X}.
+
+\item[\col{appears_in_existentials_there_s_on_the_table}] (CGEL 241--242) Can serve as displaced subject in \textit{there}-existential. Coded 1 for: indefinite/existential quantifiers (\textit{some}, \textit{many}), negative items (\textit{none}, \textit{nothing}), cardinals, and compounds with \textit{-one}/\textit{-body}/\textit{-thing}. Excludes universals and definites. \textit{Diagnostic:} \textit{There BE X (XP)}. \textit{Example:} \textit{There\textquotesingle s someone on the table}.
+
+\item[\col{functions_as_determiner_in_day_s_time_ago}] (CGEL 376, 381, 409, 632--633) Occurs as determiner in temporal expressions. Coded 1 for: \textit{a}, \textit{one}, \textit{two}, etc. \textit{Diagnostic:} \textit{X day(\textquotesingle s) time/ago}. \textit{Examples:} \textit{a day\textquotesingle s time}, \textit{two days ago}.
+
+\item[\col{functions_as_subject_of_present_participal_of_joining_you}] (CGEL 1254--1255) Can serve as subject of verbless supplement. Coded 1 for: accusative pronouns and certain fused determinatives. \textit{Diagnostic:} fragment \textit{X joining you?} \textit{Examples:} \textit{the idea of me}/\textit{my joining you?}.
+
+\item[\col{Functions_as_subject_of_interrogative_tag}] (CGEL 883--890) Pronoun used as subject in interrogative tags (note inconsistent capitalisation). Coded 1 for: tag pronouns \textit{I}, \textit{you}, \textit{he}, \textit{she}, \textit{it}, \textit{we}, \textit{they}. Items like \textit{everybody} trigger \textit{they} in tags but are coded 0 here. \textit{Diagnostic:} occurs as tag subject. \textit{Example:} \textit{She left, didn\textquotesingle t she?}
+
+\item[\col{functions_as_subject_determiner}] (CGEL 327) Functions as genitive subject-determiner within NP. Coded 1 for: possessive determiners (\textit{my}, \textit{your}, \textit{his}, \textit{her}, \textit{its}, \textit{our}, \textit{their}) only—not independent genitives. Genitive NP combines determiner function with subject function. \textit{Diagnostic:} genitive pre-modifying nominal. \textit{Examples:} \textit{[my] behaviour}; \textit{[his] decision}.
+
+
+\item[\col{functions_in_vocative}] (CGEL 327, 522--523) Occurs in vocative use. Coded 1 for: \textit{you} and compounds with \textit{-body}/\textit{-one}. \textit{Diagnostic:} direct address. \textit{Examples:} \textit{You, come here}; \textit{Someone help me!}
+
+\item[\col{May_coordinate_with_non_fused_determiners}] (CGEL 1287, 1313--1315) Can coordinate with non-fused determinative (note inconsistent capitalisation). Coded 1 for: determinatives that can coordinate before a shared head. \textit{Diagnostic:} \textit{[X and Y] N}. Marginal for most speakers.
+
+\item[\col{must_be_outranked_by_a_coindexed_element}] (CGEL 1483--1499) Requires c-commanding antecedent. Coded 1 for: reflexives (\textit{myself}, \textit{herself}, etc.) and reciprocals (\textit{each other}, \textit{one another}). \textit{Diagnostic:} ungrammatical without appropriate antecedent. \textit{Example:} \textit{They like each other} vs.\ *\textit{Each other arrived}.
+
+\item[\col{Must_be_stressed_as_object_after_particle}] (CGEL 1514--1516 approx.) Requires stress when object of particle verb (note inconsistent capitalisation). Coded 1 for: personal pronouns in non-reflexive forms. \textit{Diagnostic:} \textit{pick up HIM} vs.\ *\textit{pick up him} (unstressed). Contrast with full NPs: \textit{pick up the book/pick the book up}.
+
+\item[\col{takes_predeterminer_modifiers_all_or_both}] (CGEL 433, 435, 529, 550--551) Admits predeterminatives \textit{all}/\textit{both}. Coded 1 for: definite determinatives (\textit{the}, \textit{these}, \textit{those}), possessives, and certain quantifiers. \textit{Diagnostic:} \textit{all/both X (N)}. \textit{Examples:} \textit{all the students}, \textit{both my options}.
+
+\item[\col{takes_adverb_quite_as_a_modifier}] (CGEL 392, 437, 565--570, 579) Modified by degree adverb \textit{quite}. Coded 1 for: \textit{a}, \textit{some}, \textit{a few}, and \textit{a little}. \textit{Diagnostic:} \textit{quite X (N)}. \textit{Examples:} \textit{quite a problem}, \textit{quite some time}, \textit{quite a few people}.
+
+
+\item[\col{takes_else_or_more_as_a_post_head_dependent}] (CGEL 423, 430, 454--455, 479, 570) Takes post-head \textit{else} or \textit{more}. Coded 1 for: compounds with \textit{-one}/\textit{-body}/\textit{-thing}/\textit{-where}, wh-items, \textit{little}, \textit{much}, cardinals. \textit{Diagnostic:} \textit{X else/more}. \textit{Examples:} \textit{someone else}, \textit{nothing more}.
+
+\item[\col{accepts_genitive_apstrophe_s}] (CGEL 467--483) Takes genitive clitic \textquotesingle s (note spelling in column name). Coded 1 for: \textit{each other}, \textit{one another}, and compounds with \textit{-one}/\textit{-body} (but not \textit{-thing} compounds). \textit{Diagnostic:} add \textquotesingle s. \textit{Examples:} \textit{someone\textquotesingle s opinion}, \textit{everybody\textquotesingle s business}.
+
+\item[\col{takes_post_head_modifier_the_hell}] (CGEL 874--876 approx.) Takes expletive NP \textit{the hell}. Coded 1 for: wh-words and \textit{how}. \textit{Diagnostic:} \textit{X the hell}. \textit{Examples:} \textit{who the hell}, \textit{what the hell}, \textit{where the hell}.
+\end{description}
+
+\subsection{Pattern-based glosses}
+\begin{itemize}
+\item Columns beginning \col{functions_as_...} indicate the item can serve in the named syntactic function.
+\item Columns beginning \col{takes_...}, \col{occurs_after_...}, \col{can_be_...} record compatibility with specific dependents or constructions.
+\item Columns beginning \col{selects_...}, \col{compatible_...} encode selectional restrictions (count/non-count, number).
+\item Case columns (\col{nominative_case}, \col{accusative_case}, \col{genitive_case}) label distributional patterns, not necessarily morphological case.
+\end{itemize}
+
+
+
+\end{document}
